@@ -66,8 +66,23 @@ export async function notes(place: string): Promise<Note[]> {
     }
   return [...mine, ...theirs.filter((n) => !mine.some((m) => m.text === n.text && m.name === n.name))];
 }
-/** Returns what to tell the visitor. */
-export async function leave(place: string, text: string, name: string): Promise<{ ok: boolean; said: string }> {
+/** The public key of the check for robots, or null when the server does not ask for one. */
+export async function checkKey(): Promise<string | null> {
+  if (!online) return null;
+  try {
+    return (await call<{ key: string | null }>('/v1/check')).key;
+  } catch (e) {
+    if (e instanceof Refused) return null; // a server from before there was a check
+    throw e;
+  }
+}
+/** Returns what to tell the visitor. `human` fetches the proof that this is a person, see human.ts. */
+export async function leave(
+  place: string,
+  text: string,
+  name: string,
+  human: () => Promise<string | undefined>,
+): Promise<{ ok: boolean; said: string }> {
   const t = tidy(text, TEXT_MAX),
     n = tidy(name, NAME_MAX);
   if (t.length < 2) return { ok: false, said: 'Write a few words first' };
@@ -75,14 +90,24 @@ export async function leave(place: string, text: string, name: string): Promise<
     return { ok: false, said: 'Links are not allowed in notes' };
   const there = place === 'sea' ? 'It is in the water.' : 'It is up.';
   let said = `${there} You can see it in this browser`;
-  if (online)
+  if (online) {
+    let pass: string | undefined;
     try {
-      await call('/v1/notes', { place, text: t, name: n, me: me() });
+      pass = await human();
+    } catch {
+      return {
+        ok: false,
+        said: 'The check for robots did not finish. An ad blocker or a weak connection may be stopping it, so try again in a moment',
+      };
+    }
+    try {
+      await call('/v1/notes', { place, text: t, name: n, me: me(), human: pass });
       said = `${there} Others will see it once it has been read and let through`;
     } catch (e) {
       if (e instanceof Refused) return { ok: false, said: e.message };
       return { ok: false, said: 'No connection right now. Your words are still here, so try again in a moment' };
     }
+  }
   save.name = n;
   save.mine = [...(save.mine ?? []), { place, text: t, name: n, at: Date.now() }].slice(-40);
   persist();

@@ -90,7 +90,8 @@ ${ul(
   'A note you leave: the words, the name you typed if any, the place and the time. I read it before anybody else can see it.',
   'Your best score, when you sign a leaderboard or open one after a challenge: the score, the name you typed if any, and the time.',
 )}
-<p>Both carry a scrambled form of a random number from your browser, so that you appear once. To stop floods, your IP address is turned into a code that changes daily and is cleared on a later day. The address itself is not saved in that database. You choose to take part, and notes and scores stay up as long as the boards do, or until you ask me to remove yours. Please don’t put private details in them.</p>`,
+<p>Both carry a scrambled form of a random number from your browser, so that you appear once. To stop floods, your IP address is turned into a code that changes daily and is cleared on a later day. The address itself is not saved in that database. You choose to take part, and notes and scores stay up as long as the boards do, or until you ask me to remove yours. Please don’t put private details in them.</p>
+<p>When you start writing a note, Cloudflare Turnstile loads to check that you are a person and not a robot. It looks at things like your IP address, your browser and how it behaves, and may ask for a click. My server only learns whether the check passed. The reason is my legitimate interest in keeping robots out, and Cloudflare explains its side in the ${out('https://www.cloudflare.com/turnstile-privacy-policy/', 'Turnstile Privacy Addendum')}. If you only read notes, it never loads.</p>`,
   ],
   [
     'contact',

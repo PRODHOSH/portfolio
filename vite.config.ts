@@ -16,7 +16,12 @@ const security = (api: string, clarity: string): Plugin => ({
   writeBundle(o) {
     const at = (f: string) => join(o.dir!, f);
     let rules = readFileSync(at('_headers'), 'utf8');
-    if (api) rules = rules.replace("connect-src 'self'", `connect-src 'self' ${new URL(api).origin}`);
+    // Turnstile guards the notes, and there are only shared notes with an API
+    if (api)
+      rules = rules
+        .replace("connect-src 'self'", `connect-src 'self' ${new URL(api).origin}`)
+        .replace("script-src 'self'", "script-src 'self' https://challenges.cloudflare.com")
+        .replace("; object-src 'none'", "; frame-src https://challenges.cloudflare.com; object-src 'none'");
     if (clarity)
       for (const d of ['script-src', 'connect-src', 'img-src'])
         rules = rules.replace(`${d} 'self'`, `${d} 'self' https://*.clarity.ms https://c.bing.com`);

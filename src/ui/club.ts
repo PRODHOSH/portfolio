@@ -1,4 +1,5 @@
 import { CLOTHS, FLAG_MAX, MARKS, PLAIN, paintFlag } from '../play/flag';
+import { Guard } from '../play/human';
 import * as net from '../play/net';
 import { PAINTS, paintOf } from '../play/paint';
 import { persist, save, type Flag } from '../play/save';
@@ -30,6 +31,7 @@ export type ClubHooks = {
 export class Club {
   private pick: TrialId = 'moon';
   private place = 'sea';
+  private guard = new Guard($('#n-check'), () => ($('#n-said').textContent = 'One click below shows that you are a person'));
   private flag: Flag = { ...(save.flag ?? PLAIN) };
   constructor(private h: ClubHooks) {
     $('#g-list').addEventListener('click', (e) => {
@@ -52,6 +54,8 @@ export class Club {
       e.preventDefault();
       void this.write();
     });
+    // people who only read the notes never load the check
+    $('#n-form').addEventListener('input', () => void this.guard.ready().catch(() => {}));
     const text = $<HTMLTextAreaElement>('#n-text');
     text.maxLength = net.TEXT_MAX;
     text.addEventListener('input', () => this.left());
@@ -219,7 +223,7 @@ export class Club {
       place = this.place;
     if (b.disabled) return;
     b.disabled = true;
-    const r = await net.leave(place, t.value, w);
+    const r = await net.leave(place, t.value, w, () => this.guard.token());
     b.disabled = false;
     $('#n-said').textContent = r.said;
     if (!r.ok) return;
