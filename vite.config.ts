@@ -21,6 +21,8 @@ const security = (api: string, clarity: string): Plugin => ({
       for (const d of ['script-src', 'connect-src', 'img-src'])
         rules = rules.replace(`${d} 'self'`, `${d} 'self' https://*.clarity.ms https://c.bing.com`);
     writeFileSync(at('_headers'), rules);
+    // prodhosh.me/admin leads to the admin page of the worker
+    if (api) writeFileSync(at('_redirects'), `/admin ${new URL('/admin', api).href} 302\n`);
     const policy = rules.match(/Content-Security-Policy: (.*)/)![1].replace(/; frame-ancestors [^;]*/, ''); // only works as a header
     for (const f of ['index.html', 'privacy.html', 'terms.html'])
       writeFileSync(
