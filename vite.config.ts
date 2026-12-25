@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { docs, siteUrl } from './scripts/docs';
 import { CLARITY_ID } from './src/ids';
+import { privacyHtml, smallPrint, termsHtml } from './src/legal';
 import { plainHtml, titleLinks } from './src/ui/plain';
 
 /**
@@ -21,13 +22,14 @@ const security = (api: string, clarity: string): Plugin => ({
         rules = rules.replace(`${d} 'self'`, `${d} 'self' https://*.clarity.ms https://c.bing.com`);
     writeFileSync(at('_headers'), rules);
     const policy = rules.match(/Content-Security-Policy: (.*)/)![1].replace(/; frame-ancestors [^;]*/, ''); // only works as a header
-    writeFileSync(
-      at('index.html'),
-      readFileSync(at('index.html'), 'utf8').replace(
-        '<meta charset="utf-8">',
-        `$&\n<meta http-equiv="Content-Security-Policy" content="${policy}">`,
-      ),
-    );
+    for (const f of ['index.html', 'privacy.html', 'terms.html'])
+      writeFileSync(
+        at(f),
+        readFileSync(at(f), 'utf8').replace(
+          '<meta charset="utf-8">',
+          `$&\n<meta http-equiv="Content-Security-Policy" content="${policy}">`,
+        ),
+      );
   },
 });
 /** llms.txt, the Markdown pages, sitemap and robots, with the address the site is being built for. */
@@ -55,7 +57,9 @@ export default defineConfig(({ mode }) => {
           h
             .replace('<!--plain-->', () => plainHtml())
             .replace('<!--links-->', () => titleLinks())
-            .replace('%COUNTERS%', clarity ? 'Google Analytics and Microsoft Clarity' : 'Google Analytics')
+            .replace('<!--small-print-->', () => smallPrint(true))
+            .replace('<!--privacy-->', () => privacyHtml())
+            .replace('<!--terms-->', () => termsHtml())
             .replaceAll('%SITE%', site),
       },
       security(env.VITE_API_URL ?? '', clarity),
@@ -65,6 +69,7 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       chunkSizeWarningLimit: 900,
       rolldownOptions: {
+        input: ['index.html', 'privacy.html', 'terms.html'],
         output: {
           // libraries change rarely: in a file of their own they stay in the visitor's cache when the site is updated
           codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] },

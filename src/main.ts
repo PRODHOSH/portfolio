@@ -2,9 +2,10 @@ import './style.css';
 import './page.css';
 import { boot, plainOnly } from './game';
 import { asksForPage, hidePage, showPage } from './ui/view';
+import { ask } from './ui/ask';
 import { countVisits } from './visits';
 
-countVisits();
+if (countVisits()) ask();
 
 const start = () =>
   boot().catch((e) => {

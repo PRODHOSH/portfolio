@@ -1,3 +1,4 @@
+import { smallPrint } from '../legal';
 import { about, awards, certs, education, experience, faq, me, products, projects, services, skills, stats } from '../content';
 import { BADGES } from './badges';
 import { logoUrl, printUrl, rosette, thumbUrl, tidy } from './sections';
@@ -182,5 +183,5 @@ ${sec('faqs', 'Good questions', `<div class="faq">${faq.map((f, i) => `<details$
         `<li><a href="${b.href}"${out(b.href)}><svg viewBox="0 0 24 24" aria-hidden="true"${b.stroke ? '' : ' class="solid"'}><path d="${b.d}"/></svg>${b.label}</a></li>`,
     )
     .join('')}</ul></div></section>
-<footer><div class="w"><p>${e(me.name)}, ${e(me.location)}<br><small>Visits are counted with %COUNTERS%. No ads, and no cookies in Europe.</small></p><button type="button" data-play class="btn quiet">Fly the islands instead</button></div></footer><script type="application/ld+json">${JSON.stringify(facts()).replace(/</g, '\\u003c')}</script>`;
+<footer><div class="w"><p>${e(me.name)}, ${e(me.location)}</p>${smallPrint()}<button type="button" data-play class="btn quiet">Fly the islands instead</button></div></footer><script type="application/ld+json">${JSON.stringify(facts()).replace(/</g, '\\u003c')}</script>`;
 }

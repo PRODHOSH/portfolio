@@ -1,0 +1,136 @@
+/* Privacy and terms: the same paper and type as the page, set for reading. */
+#plain .legal {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 760px);
+  column-gap: clamp(40px, 8vw, 140px);
+  padding: clamp(56px, 8vw, 120px) 0 clamp(80px, 10vw, 140px);
+}
+.legal header {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(48px, 6vw, 88px);
+}
+.legal h1 {
+  font-size: clamp(56px, 9vw, 136px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 28px;
+}
+.legal header .meta {
+  margin-top: 16px;
+}
+.legal .now {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: 32px;
+  padding: 18px 22px 22px;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--ink);
+  font-weight: 700;
+}
+.toc ol {
+  position: sticky;
+  top: 104px;
+  list-style: none;
+  padding: 0;
+  font-size: 16px;
+}
+.toc a {
+  display: block;
+  padding: 6px 0;
+  text-decoration: none;
+}
+.toc a:hover {
+  text-decoration: underline;
+}
+#plain .legal section {
+  padding: 0 0 56px;
+}
+#plain .legal section:last-child {
+  padding: 0;
+}
+#plain .legal h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.15;
+  letter-spacing: 0;
+  max-width: none;
+  margin-bottom: 14px;
+}
+.legal section p + p,
+.legal section ul,
+.legal section .scroll + p,
+.legal section ul + p {
+  margin-top: 14px;
+}
+#plain .legal section ul {
+  list-style: disc;
+  padding-left: 1.2em;
+}
+.legal section li + li {
+  margin-top: 8px;
+}
+.legal .scroll {
+  overflow-x: auto;
+  margin-top: 18px;
+}
+.legal table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.legal th,
+.legal td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px 18px 12px 0;
+  border-top: 2px solid var(--line);
+}
+.legal thead th {
+  border: 0;
+  padding-bottom: 8px;
+}
+.legal code {
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  body.legal-page .bar nav {
+    display: flex;
+  }
+}
+@media (max-width: 860px) {
+  #plain .legal {
+    display: block;
+  }
+  .toc {
+    display: none;
+  }
+  body.legal-page .bar .btn {
+    display: none;
+  }
+  /* each row becomes a small block, so nobody has to scroll sideways */
+  .legal thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .legal tr,
+  .legal th,
+  .legal td {
+    display: block;
+    border: 0;
+    padding: 0;
+  }
+  .legal tbody tr {
+    padding: 16px 0;
+    border-top: 2px solid var(--line);
+  }
+  .legal td {
+    margin-top: 6px;
+  }
+}

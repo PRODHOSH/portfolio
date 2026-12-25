@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://prodhosh.me/</loc></url>
+  <url><loc>https://prodhosh.me/privacy</loc></url>
+  <url><loc>https://prodhosh.me/terms</loc></url>
   <url><loc>https://prodhosh.me/llms.txt</loc></url>
   <url><loc>https://prodhosh.me/llms-full.txt</loc></url>
   <url><loc>https://prodhosh.me/index.md</loc></url>

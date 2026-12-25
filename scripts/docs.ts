@@ -353,7 +353,10 @@ export function docs(site: string): Record<string, string> {
     `## Contact\n\n${S.contact('###')}`,
   );
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const urls = [site, ...['llms.txt', 'llms-full.txt', 'index.md', ...pages.map((p) => `md/${p[0]}.md`), me.resume].map(abs)];
+  const urls = [
+    site,
+    ...['privacy', 'terms', 'llms.txt', 'llms-full.txt', 'index.md', ...pages.map((p) => `md/${p[0]}.md`), me.resume].map(abs),
+  ];
   const out: Record<string, string> = {
     'llms.txt': short,
     'llms-full.txt': full,

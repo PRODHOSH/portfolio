@@ -1852,7 +1852,7 @@ You can design a flag with your own words, colours and mark, and plant it on eve
 - If the browser cannot draw 3D, or loses the graphics card halfway, visitors get the page instead of an error.
 - Visitors who ask their system for less motion get less motion.
 - Dialogs can be used from the keyboard, focus is visible, and text meets the AA contrast level.
-- No ads and no accounts. Visits are counted with Google Analytics and Microsoft Clarity on the live site, never for browsers that ask not to be tracked, and without cookies in Europe. Stamps, best scores, paint and the flag are kept in the visitor’s own browser.
+- No ads and no accounts. Visits are counted with Google Analytics and Microsoft Clarity only after the visitor says yes, and the answer can be changed at any time. Stamps, best scores, paint and the flag are kept in the visitor’s own browser.
 - A strict Content Security Policy: the page only talks to itself, its own server and the visit counters.
 
 #### Where things are in the code
