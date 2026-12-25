@@ -193,9 +193,10 @@ function headings() {
 }
 
 function who() {
-  const s = new SplitText($('.iam'), { type: 'words' });
+  const s = new SplitText($('.iam'), { type: 'words', aria: 'none' });
   gsap.from(s.words, {
-    opacity: 0.16,
+    // pale, but never too pale to read
+    opacity: 0.55,
     stagger: 0.08,
     ease: 'none',
     scrollTrigger: { trigger: '.iam', start: 'top 78%', end: 'bottom 48%', scrub: 0.3 },

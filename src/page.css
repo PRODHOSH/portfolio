@@ -1084,8 +1084,12 @@ a:hover > .pic img {
     width: 100%;
     mask-image: none;
   }
+  .hill a {
+    width: 34px;
+    height: 34px;
+  }
   .hill a img {
-    inset: 8px;
+    inset: 1px;
     width: 32px;
     height: 32px;
     padding: 3px;

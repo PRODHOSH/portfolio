@@ -40,18 +40,15 @@ const security = (api: string, clarity: string): Plugin => ({
   },
 });
 /**
- * Cloudflare rewrites pages on their way out, and two of its habits hurt here. It hides e-mail addresses behind a script,
- * which breaks them for anybody without scripts, and it adds a visitor counter nobody agreed to, just before </body>.
- * Its own comment switches the first one off. For the second there is nothing to hook on to: HTML lets a page leave out
- * its closing body and html tags. The rules above would block the counter anyway; this way it is not even asked for.
+ * Cloudflare hides e-mail addresses behind a script on the way out, which breaks them for anybody whose browser does not
+ * run it. Its own comment switches that off.
  */
 const untouched = (): Plugin => ({
   name: 'untouched',
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
-    handler: (h) =>
-      h.replace(/<body[^>]*>/, '$&\n<!--email_off-->').replace(/\s*<\/body>\s*<\/html>\s*$/, '\n<!--/email_off-->\n'),
+    handler: (h) => h.replace(/<body[^>]*>/, '$&\n<!--email_off-->').replace(/\s*<\/body>/, '\n<!--/email_off-->\n</body>'),
   },
 });
 /** llms.txt, the Markdown pages, sitemap and robots, with the address the site is being built for. */
