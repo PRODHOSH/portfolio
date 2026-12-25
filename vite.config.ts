@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { docs, siteUrl } from './scripts/docs';
+import { CLARITY_ID } from './src/ids';
 import { plainHtml, titleLinks } from './src/ui/plain';
 
 /**
@@ -42,7 +43,8 @@ const paperwork = (site: string): Plugin => ({
 });
 export default defineConfig(({ mode }) => {
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') },
-    site = siteUrl(env);
+    site = siteUrl(env),
+    clarity = env.VITE_CLARITY_ID ?? CLARITY_ID;
   return {
     base: './', // works at the root of a domain and in a folder, such as a GitHub Pages project
     // the ordinary page is written into the HTML at build time, so it needs no script
@@ -53,10 +55,10 @@ export default defineConfig(({ mode }) => {
           h
             .replace('<!--plain-->', () => plainHtml())
             .replace('<!--links-->', () => titleLinks())
-            .replace('%COUNTERS%', env.VITE_CLARITY_ID ? 'Google Analytics and Microsoft Clarity' : 'Google Analytics')
+            .replace('%COUNTERS%', clarity ? 'Google Analytics and Microsoft Clarity' : 'Google Analytics')
             .replaceAll('%SITE%', site),
       },
-      security(env.VITE_API_URL ?? '', env.VITE_CLARITY_ID ?? ''),
+      security(env.VITE_API_URL ?? '', clarity),
       paperwork(site),
     ],
     build: {

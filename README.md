@@ -173,7 +173,7 @@ Busy day? Press **Read it as a page**. Same content, no flying. The plane follow
 - **Drawn like a woodblock print.** Flat inks, coloured shadows, inked outlines and paper grain, all in shaders
 - **No 3D models and no audio files.** Everything you see and hear is made in code
 - **Light.** Space and the challenges only load when you go there, and the picture adjusts to your computer
-- **Careful.** No ads. Visits are counted with Google Analytics on the live site only, and not at all if your browser asks not to be tracked. It respects reduced motion, and you get the page if 3D can't run
+- **Careful.** No ads. Visits are counted with Google Analytics and Microsoft Clarity on the live site only, and not at all if your browser asks not to be tracked. It respects reduced motion, and you get the page if 3D can't run
 - **Easy to read for AI and search.** [`llms.txt`](public/llms.txt), [`llms-full.txt`](public/llms-full.txt), a sitemap and structured data, all written from `src/content.ts`
 
 The backend, for shared leaderboards and notes in bottles, is its own repository: [portfolio-worker](https://github.com/PRODHOSH/portfolio-worker), a small **Cloudflare Worker** with a D1 database. Without it the site still works, and your scores and notes stay in your own browser.
@@ -204,8 +204,7 @@ The finished site is in `dist`. On Cloudflare Pages the build command is `npm ru
 |---|---|
 | `SITE_URL` | The address of the site, for the sitemap and the share image |
 | `VITE_API_URL` | The address of the worker. Switches the shared leaderboards and notes on |
-| `VITE_CLARITY_ID` | Turns Microsoft Clarity on |
-| `VITE_GA_ID` | Another Google Analytics ID, or empty for none |
+| `VITE_GA_ID`, `VITE_CLARITY_ID` | Use another ID than the ones in [`src/ids.ts`](src/ids.ts), or empty for none |
 
 My older portfolio is still here, on the [`old-portfolio`](https://github.com/PRODHOSH/portfolio/tree/old-portfolio) branch.
 

@@ -1,10 +1,13 @@
+import { CLARITY_ID, GA_ID } from './ids';
+
 /**
- * Counting visits: Google Analytics, and Microsoft Clarity once it has an ID. Both are public IDs, not secrets.
+ * Counting visits with Google Analytics and Microsoft Clarity.
  * Nothing loads on localhost or on preview addresses, for visitors whose browser asks not to be tracked, or before the
- * islands are up. In Europe no cookies are set, because there nobody was asked.
+ * islands are up. In Europe nobody was asked about cookies, so none are set:
+ * Google counts without them, and Clarity, which cannot, stays away.
  */
-const GA = import.meta.env.VITE_GA_ID ?? 'G-C5HEF686SB',
-  CLARITY = import.meta.env.VITE_CLARITY_ID ?? '',
+const GA = import.meta.env.VITE_GA_ID ?? GA_ID,
+  CLARITY = import.meta.env.VITE_CLARITY_ID ?? CLARITY_ID,
   HOME = /(^|\.)prodhosh\.me$/;
 
 type Fn = ((...a: unknown[]) => void) & { q?: unknown[] };
@@ -42,25 +45,26 @@ let on = false;
 export function countVisits() {
   if (!counted || on) return;
   on = true;
-  const cookies = europe() ? 'denied' : 'granted';
+  const eu = europe(),
+    watch = CLARITY && !eu;
   if (GA) {
     gtag('consent', 'default', {
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied',
-      analytics_storage: cookies,
+      analytics_storage: eu ? 'denied' : 'granted',
     });
     gtag('js', new Date());
     gtag('config', GA, { allow_google_signals: false });
   }
-  if (CLARITY) {
+  if (watch) {
     const c: Fn = (...a) => void (c.q ??= []).push(a);
     window.clarity = c;
-    c('consentv2', { ad_Storage: 'denied', analytics_Storage: cookies });
+    c('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
   }
   const load = () => {
     if (GA) script(`https://www.googletagmanager.com/gtag/js?id=${GA}`);
-    if (CLARITY) script(`https://www.clarity.ms/tag/${CLARITY}`);
+    if (watch) script(`https://www.clarity.ms/tag/${CLARITY}`);
   };
   // the picture comes first
   setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 4000 }) : load()), 2500);

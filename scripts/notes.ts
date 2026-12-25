@@ -585,8 +585,8 @@ export const build = {
     'If the browser cannot draw 3D, or loses the graphics card halfway, visitors get the page instead of an error.',
     'Visitors who ask their system for less motion get less motion.',
     'Dialogs can be used from the keyboard, focus is visible, and text meets the AA contrast level.',
-    'No ads and no accounts. Visits are counted with Google Analytics on the live site, never for browsers that ask not to be tracked, and without cookies in Europe. Stamps, best scores, paint and the flag are kept in the visitor’s own browser.',
-    'A strict Content Security Policy: the page only talks to itself, its own server and the visit counter.',
+    'No ads and no accounts. Visits are counted with Google Analytics and Microsoft Clarity on the live site, never for browsers that ask not to be tracked, and without cookies in Europe. Stamps, best scores, paint and the flag are kept in the visitor’s own browser.',
+    'A strict Content Security Policy: the page only talks to itself, its own server and the visit counters.',
   ],
   files: [
     ['src/content.ts', 'Everything the portfolio says. The islands, the cards, the page and these files all read it.'],
