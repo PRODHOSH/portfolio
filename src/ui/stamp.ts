@@ -1,3 +1,4 @@
+import { save } from '../play/save';
 import type { Island } from '../world/islands';
 /** Every island has its own rubber stamp, like the ones at railway stations. */
 export const ART: Record<string, string> = {
@@ -14,6 +15,10 @@ export const ART: Record<string, string> = {
   contact: '<path d="M50 96l4-44h12l4 44M50 52h20M54 52V42h12v10M60 42v-8M72 46l16-6M48 46l-16-6M52 70h16M51 83h18"/>',
 };
 export function stampSvg(i: Island, tilt = 0) {
-  const d = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const d = new Date(save.stamps[i.id] ?? Date.now()).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
   return `<svg class="stampsvg" viewBox="0 0 120 120" role="img" aria-label="${i.place} stamp"><g transform="rotate(${tilt} 60 60)" stroke="#c43d1c" stroke-width="2.6"><circle cx="60" cy="60" r="56" stroke-width="4" fill="#f8eed6"/><circle cx="60" cy="60" r="49.5" stroke-width="1.2"/><g transform="translate(13.2 7) scale(.78)">${ART[i.id]}</g><path d="M14 84h92" stroke-width="1.4"/><text x="60" y="96" font-size="${i.place.length > 14 ? 8.6 : 10}">${i.place}</text><text x="60" y="106" font-size="5.6">${d}</text></g></svg>`;
 }

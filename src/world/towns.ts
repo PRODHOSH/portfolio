@@ -3,7 +3,6 @@ import { BADGES } from '../ui/badges';
 import { rng } from '../core/math';
 import { camps, heightLocal, PLATEAU, type Island, type IslandId } from './islands';
 import type { Kit } from './kit';
-import { ME } from './me';
 import {
   boat,
   C,
@@ -139,7 +138,7 @@ const about: Build = (k, s) => {
     });
   return {
     stops: [
-      { look: [ME.x - 0.6, P + 3.7, ME.z], cam: [ME.x + 4.6, P + 6, ME.z + 11.4], near: true },
+      { look: [-2, P + 5.4, 0], cam: [-11, P + 8.4, 30] },
       { look: [42, 8, -4], cam: [36, 10, 24] },
     ],
     clear: [[2, 4, 50, 16]],

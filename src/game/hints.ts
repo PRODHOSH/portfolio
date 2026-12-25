@@ -1,3 +1,4 @@
+import { hooks } from './hooks';
 import { save } from '../play/save';
 import { play, sim, touch, ui } from './state';
 import { explore, here, openNow } from './travel';
@@ -16,6 +17,10 @@ export const hints = (dt: number, moving: boolean) => {
   play.flashFor -= dt;
   if (play.flashFor > 0) return;
   if (play.hintLock > 0 || play.mode !== 'fly' || play.busy) return ui.hint('');
+  if (play.offer > 0) {
+    play.offer -= dt;
+    return ui.hint(play.offered, { label: 'Take a picture', run: () => hooks.snap() });
+  }
   if (sim.auto?.touched) return ui.hint('');
   if (sim.auto)
     return ui.hint(`Autopilot to ${sim.auto.island.title}.${touch ? '' : ' Steer to take over.'}`, {

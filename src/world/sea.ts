@@ -1,6 +1,6 @@
 import { BackSide, BufferAttribute, BufferGeometry, Mesh, ShaderMaterial, SphereGeometry, Vector4, type Texture } from 'three';
 import { WAVE } from './nature';
-import { MAP } from './terrain';
+import { MAP } from './bake';
 import { SKY_GLSL, U } from './time';
 
 export function makeSea(depth: Texture) {

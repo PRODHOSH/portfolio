@@ -65,7 +65,7 @@ const DAY = [0, 2, 4, 7, 9],
   NIGHT = [0, 3, 5, 7, 10];
 export class Sound {
   on = true;
-  tune = true;
+  tune = false;
   night = 0;
   jingle = false;
   private c?: BaseAudioContext;
@@ -93,6 +93,12 @@ export class Sound {
   private beat = 0;
   private bird = 4;
   start(ctx?: BaseAudioContext) {
+    // Browsers stay silent, and complain, until somebody has touched the page. A link straight to an island gets here first.
+    if (!ctx && !this.c && navigator.userActivation?.hasBeenActive === false) {
+      for (const e of ['pointerup', 'keydown'])
+        addEventListener(e, () => navigator.userActivation.hasBeenActive && this.start(), { once: true });
+      return;
+    }
     if (this.c) {
       if ('resume' in this.c) void (this.c as AudioContext).resume();
       return;

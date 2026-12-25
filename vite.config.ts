@@ -39,6 +39,21 @@ const security = (api: string, clarity: string): Plugin => ({
       );
   },
 });
+/**
+ * Cloudflare rewrites pages on their way out, and two of its habits hurt here. It hides e-mail addresses behind a script,
+ * which breaks them for anybody without scripts, and it adds a visitor counter nobody agreed to, just before </body>.
+ * Its own comment switches the first one off. For the second there is nothing to hook on to: HTML lets a page leave out
+ * its closing body and html tags. The rules above would block the counter anyway; this way it is not even asked for.
+ */
+const untouched = (): Plugin => ({
+  name: 'untouched',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (h) =>
+      h.replace(/<body[^>]*>/, '$&\n<!--email_off-->').replace(/\s*<\/body>\s*<\/html>\s*$/, '\n<!--/email_off-->\n'),
+  },
+});
 /** llms.txt, the Markdown pages, sitemap and robots, with the address the site is being built for. */
 const paperwork = (site: string): Plugin => ({
   name: 'paperwork',
@@ -70,6 +85,7 @@ export default defineConfig(({ mode }) => {
             .replace('<!--lost-->', () => lostHtml())
             .replaceAll('%SITE%', site),
       },
+      untouched(),
       security(env.VITE_API_URL ?? '', clarity),
       paperwork(site),
     ],
@@ -79,8 +95,14 @@ export default defineConfig(({ mode }) => {
       rolldownOptions: {
         input: ['index.html', 'privacy.html', 'terms.html', '404.html'],
         output: {
-          // libraries change rarely: in a file of their own they stay in the visitor's cache when the site is updated
-          codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] },
+          // libraries change rarely: in files of their own they stay in the visitor's cache when the site is updated,
+          // and somebody who only reads the page never downloads the 3D one
+          codeSplitting: {
+            groups: [
+              { name: 'three', test: /node_modules\/three/ },
+              { name: 'gsap', test: /node_modules\/gsap/ },
+            ],
+          },
         },
       },
     },

@@ -100,7 +100,7 @@ A gamepad works too.
 - A whale that comes up when you skim the open sea
 - Cranes that keep the plane company
 - A great wave you can fly through, and a volcano you can look into
-- Bottles with notes in them, floating between the islands. Skim one to read it
+- Bottles with notes in them, floating between the islands. They open when you fly near
 - Showers, thunder, snow, and hours that pass by themselves until you pick one
 - From 20 December to 1 January it is Christmas: snow, lights, a tree, and a sleigh high over the islands
 

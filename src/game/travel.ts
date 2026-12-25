@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { clamp, wrap } from '../core/math';
 import { axisYaw } from '../flight/sim';
-import { save } from '../play/save';
+import { persist, save } from '../play/save';
 import { ISLANDS, type Island, RUN, byId, toLocal, toWorld } from '../world/islands';
 import { U } from '../world/time';
 import { near } from './encounters';
@@ -125,7 +125,6 @@ export const explore = (i: Island, n = 0) => {
         ui.stamp(i, () => {
           rig.shake = 1;
           w.crowd.cheer(sim.pos, 200);
-          if (i.id === 'about') w.me.cheer();
           snd.cheer();
           confetti(rig.shot?.look ?? sim.pos);
         })
@@ -147,6 +146,13 @@ export const leave = () => {
   rig.ly = rig.lp = 0;
   w.shadowR = 95;
   play.landed = 0;
+  // offer a picture once when there is something to remember, and again when the stamp book is full
+  const n = Object.keys(save.stamps).length;
+  if (n === ISLANDS.length && !save.last) {
+    save.last = true;
+    persist();
+    [play.offer, play.offered] = [22, 'You have seen all ten islands'];
+  } else if (n >= 2 && !save.shots) [play.offer, play.offered] = [12, 'Something to remember this by?'];
   sim.flown = false;
   nextTarget();
   history.replaceState(null, '', location.pathname + location.search);

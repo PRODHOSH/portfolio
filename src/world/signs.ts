@@ -1,4 +1,5 @@
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three';
+import sheet from './sheet.json';
 
 export type Cell = { u0: number; v0: number; u1: number; v1: number };
 /** One shared canvas for every sign, poster and shop banner in the world. */
@@ -133,24 +134,31 @@ export class Signs {
     this.memo.set('@' + url, c);
     return c;
   }
+  /** Hang the real pictures. A phone cuts them out of one small sheet, a big screen fetches each in full. */
   async fill() {
+    const load = async (url: string) => {
+      const i = new Image();
+      i.src = url;
+      try {
+        await i.decode();
+        return i;
+      } catch {
+        return null;
+      }
+    };
+    const all = this.cv.width < this.W ? await load('signs.webp') : null;
     await Promise.all(
       this.slots.map(async (s) => {
-        const i = new Image();
-        i.src = s.url;
-        try {
-          await i.decode();
-        } catch {
-          return;
-        }
-        const iw = i.width || 256,
-          ih = i.height || 256,
+        const at = all && (sheet as unknown as Record<string, [number, number, number, number]>)[s.url],
+          i = at ? all : await load(s.url);
+        if (!i) return;
+        const [ax, ay, iw, ih] = at || [0, 0, i.width || 256, i.height || 256],
           k = s.fit ? Math.min((s.w * 0.84) / iw, (s.h * 0.84) / ih) : Math.max(s.w / iw, s.h / ih);
         this.g.save();
         this.g.beginPath();
         this.g.rect(s.x, s.y, s.w, s.h);
         this.g.clip();
-        this.g.drawImage(i, s.x + (s.w - iw * k) / 2, s.y + (s.h - ih * k) / 2, iw * k, ih * k);
+        this.g.drawImage(i, ax, ay, iw, ih, s.x + (s.w - iw * k) / 2, s.y + (s.h - ih * k) / 2, iw * k, ih * k);
         this.g.restore();
       }),
     );

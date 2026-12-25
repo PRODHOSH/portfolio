@@ -12,7 +12,7 @@ My portfolio is ten islands. You get a plane.
 
 <br>
 
-<img src="docs/hello.webp" width="250" align="right" alt="A small clay-like Prodhosh with curly hair and a striped shirt, waving">
+<img src="public/pilot.webp" width="300" align="right" alt="A clay Prodhosh with curly hair and a striped shirt, leaning on the red plane and waving">
 
 ## Hi, I'm Prodhosh
 
@@ -29,6 +29,8 @@ Then I kept adding things I love. I'm a huge Steph Curry fan, so there's a giant
 ## Take off
 
 Hold <kbd>W</kbd>, then steer with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. The plane helps you land. Phones and gamepads work too.
+
+Press <kbd>P</kbd> wherever you are and you get a print of your plane in front of Mount Fuji, to keep.
 
 <table>
 <tr>

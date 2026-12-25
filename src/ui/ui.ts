@@ -46,6 +46,8 @@ export type Hooks = {
   dressed(): void;
   /** Somebody left a note somewhere. */
   left(place: string, text: string, name: string): void;
+  /** Take a picture. */
+  snap(): void;
   leave(): void;
   takeoff(): void;
   time(m?: string): void;
@@ -108,6 +110,12 @@ export class UI {
       if (g) h.fly(byId[g.dataset.go as IslandId]);
     });
     $$('[data-open]').forEach((b) => b.addEventListener('click', () => this.dialog(b.dataset.open!)));
+    $$('[data-snap]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.closeAll();
+        h.snap();
+      }),
+    );
     on('#dest', () => (this.up ? h.home() : this.dialog('map')));
     $('#cool').addEventListener('click', () => {
       h.cool();
@@ -153,8 +161,8 @@ export class UI {
     });
     box('#s-music', !save.mute, snd);
     $<HTMLInputElement>('#s-tune').disabled = !!save.mute;
-    box('#s-tune', !save.still, (v) => {
-      save.still = !v;
+    box('#s-tune', !!save.tune, (v) => {
+      save.tune = v;
       persist();
       h.music(v);
     });
@@ -203,10 +211,10 @@ export class UI {
   }
   /** Fetch what the first screen does not need. */
   async later() {
-    const img = Object.assign(new Image(), { src: MAP });
     try {
-      await img.decode();
-      this.chart = await createImageBitmap(img, { resizeWidth: 900, resizeHeight: 750, resizeQuality: 'high' });
+      // from the file itself, not from an <img>: that way it is unpacked away from the main thread
+      const file = await (await fetch(MAP)).blob();
+      this.chart = await createImageBitmap(file, { resizeWidth: 900, resizeHeight: 750, resizeQuality: 'high' });
     } catch {
       /* the radar works without its picture */
     }

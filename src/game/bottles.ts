@@ -1,13 +1,13 @@
-import { Group, Mesh, Vector3 } from 'three';
+import { Group, Mesh } from 'three';
 import * as net from '../play/net';
 import { Kit } from '../world/kit';
 import { heightAt } from '../world/islands';
 import { U } from '../world/time';
-import { play, rig, say, sim, snd, ui, w } from './state';
+import { play, say, sim, snd, ui, w } from './state';
 
 /**
- * Messages in bottles. A handful float between the islands; skim one and you get to read it. The notes come from the
- * server when there is one, and from the airfield when there is not.
+ * Messages in bottles, from people who flew here before. Come near one and it opens by itself; fly on and it closes.
+ * There are only as many bottles as there are messages, so with none the sea is empty.
  */
 const SPOTS: [x: number, z: number][] = [
   [150, 30],
@@ -23,31 +23,29 @@ const SPOTS: [x: number, z: number][] = [
   [-160, 330],
   [250, -330],
 ];
-const HOUSE: string[] = [
-  'The sky is not the end of the map. Climb until the air runs out.',
-  'There is a race under the ice of Europa. Look for Challenges in the menu.',
-  'The great wave is hollow. Go in low.',
-  'Sound the horn near people. They wave back.',
-  'Ten stamps get you the Airmail paint.',
-  'Pluto needs somebody who can push a snowball into a goal.',
-  'If you find this, write one for the next pilot.',
-];
-type Bottle = { g: Group; x: number; z: number; note: net.Note | null; back: number; dip: number };
-const list: Bottle[] = [],
-  at = new Vector3();
+type Bottle = { g: Group; x: number; z: number; note: net.Note | null; rest: number; dip: number };
+/** A bottle opens this near and this low, and stays open a little further out so that it never flickers. */
+const NEAR = 62,
+  LEAVE = 100,
+  LOW = 52,
+  /** Long enough to read it, even when you fly straight past. */
+  READ = 7;
+const list: Bottle[] = [];
 let pile: net.Note[] = [],
   asked = 0,
-  shut = 0,
+  open: Bottle | null = null,
+  since = 0,
+  /** A few quiet seconds before the next one. */
+  quiet = 0,
   key = 0;
 
-const house = (): net.Note[] => HOUSE.map((text, i) => ({ id: -100 - i, text, name: 'The airfield', at: 0 }));
-/** Fill the bottles: visitors first, then the airfield's own. */
+/** Fill the bottles: your own first, so that you find it again. */
 async function restock() {
   asked = play.time;
   const got = await net.notes('sea'),
     mine = got.filter((n) => n.mine),
     rest = got.filter((n) => !n.mine).sort(() => Math.random() - 0.5);
-  pile = [...mine.slice(0, 2), ...rest, ...house().sort(() => Math.random() - 0.5)];
+  pile = [...mine.slice(0, 2), ...rest];
   for (const b of list) b.note ??= next();
 }
 const next = () => {
@@ -80,7 +78,7 @@ export function floatBottles() {
     g.position.set(x, 0, z);
     g.visible = false;
     w.scene.add(g);
-    list.push({ g, x, z, note: null, back: 0, dip: 0 });
+    list.push({ g, x, z, note: null, rest: 0, dip: 0 });
   }
   void restock();
 }
@@ -97,7 +95,7 @@ export function throwIn(text: string, name: string) {
       const x = sim.pos.x + Math.sin(sim.yaw + s) * d,
         z = sim.pos.z + Math.cos(sim.yaw + s) * d;
       if (heightAt(x, z) > -5) continue;
-      Object.assign(far, { x, z, note: n, back: 0, dip: 1 });
+      Object.assign(far, { x, z, note: n, rest: 40, dip: 1 });
       w.sparks.splash(x, z, 30, 14);
       snd.splash(0.4);
       return;
@@ -107,45 +105,51 @@ export function throwIn(text: string, name: string) {
 export function bottles(dt: number) {
   if (!list.length || play.mode === 'title') return;
   const t = U.uTime.value,
-    P = sim.pos;
+    P = sim.pos,
+    free = play.mode === 'fly' && !sim.ground && !sim.frozen && !play.busy && !play.space?.on;
   if (play.time - asked > 240) void restock();
   for (const b of list) {
     b.dip = Math.max(0, b.dip - dt);
-    if (!b.note && (b.back -= dt) < 0) {
-      b.note = next();
-      b.back = 12;
-    }
+    b.rest -= dt;
     const d = Math.hypot(b.x - P.x, b.z - P.z);
     b.g.visible = !!b.note && d < 700;
     if (!b.g.visible) continue;
-    const y = (Math.sin(b.x * 0.07 + t * 0.9) + Math.sin(b.z * 0.09 - t * 0.7 + b.x * 0.03)) * 0.32;
+    const y = (Math.sin(b.x * 0.07 + t * 0.9) + Math.sin(b.z * 0.09 - t * 0.7 + b.x * 0.03)) * 0.32,
+      s = 1 + (b === open ? 0.18 + Math.sin(t * 5) * 0.05 : 0);
     b.g.position.set(b.x, y - b.dip * 5, b.z);
     b.g.rotation.set(Math.sin(t * 1.1 + b.x) * 0.2 + 0.16, t * 0.12 + b.z, Math.cos(t * 0.9 + b.z) * 0.18);
-    if (d < 15 && P.y < 17 && play.mode === 'fly' && !sim.ground && !sim.frozen && !play.busy) read(b);
+    b.g.scale.setScalar(s);
+    if (free && !open && quiet <= 0 && b.rest <= 0 && d < NEAR && P.y < LOW) read(b);
   }
-  if (shut > 0 && ((shut -= dt) <= 0 || play.mode !== 'fly' || play.space?.on)) {
-    shut = 0;
-    if (!play.space?.on) ui.card('', null);
-  }
+  quiet -= dt;
+  if (!open) return;
+  since += dt;
+  const gone = since > READ && Math.hypot(open.x - P.x, open.z - P.z) > LEAVE;
+  if (gone || !free) shut();
+}
+/** Close it. The same bottle does not open again straight away, and has another message in it if there is one. */
+function shut() {
+  if (!open) return;
+  open.rest = 40;
+  quiet = 5;
+  open.note = next() ?? open.note;
+  open = null;
+  if (!play.space?.on) ui.card('', null);
 }
 function read(b: Bottle) {
-  const n = b.note!;
-  b.note = null;
-  b.back = 45;
-  snd.splash(0.35);
+  const n = b.note!,
+    safe = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  open = b;
+  since = 0;
   snd.found();
-  w.sparks.splash(b.x, b.z, 26, 12);
-  rig.shake = Math.max(rig.shake, 0.25);
-  at.set(b.x, 3, b.z);
-  shut = 14;
-  const safe = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  w.sparks.splash(b.x, b.z, 18, 9);
   ui.card('bottle' + key++, {
-    title: 'In the bottle',
+    title: n.mine ? 'Your bottle' : 'Message in a bottle',
     text: safe(n.text),
     small: safe(n.name || 'Somebody passing'),
     btns: [
-      { label: 'Write one back', run: () => ui.notes('sea', '') },
-      { label: 'Close', run: () => ((shut = 0), ui.card('', null)) },
+      { label: n.mine ? 'Drop another' : 'Write one back', run: () => ui.notes('sea', '') },
+      { label: 'Close', run: shut },
     ],
   });
 }

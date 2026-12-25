@@ -39,6 +39,9 @@ export const play = {
   flash: '',
   flashFor: 0,
   hintLock: 0,
+  /** Seconds left to offer a picture, and why. */
+  offer: 0,
+  offered: '',
   /** Seconds into the climb out of the sky, 0 when not leaving. */
   launch: 0,
   space: null as Space | null,

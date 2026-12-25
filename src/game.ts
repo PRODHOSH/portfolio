@@ -39,7 +39,7 @@ import { dress } from './game/weather';
 import { logoUrl, thumbUrl } from './ui/sections';
 import { save } from './play/save';
 import { UI } from './ui/ui';
-import { showPage } from './ui/view';
+import { plainOnly, showPage } from './ui/view';
 import { Fire, Jump, Spikes } from './world/fx';
 import { Guide } from './world/guide';
 import { byId, type IslandId } from './world/islands';
@@ -48,22 +48,14 @@ import { setMood } from './world/time';
 import { World } from './world/world';
 import { isSeason } from './ui/season';
 
-/** No 3D here, or it broke: show the whole portfolio as an ordinary page and take away the ways into the game. */
-export function plainOnly() {
-  body.classList.remove('loading');
-  showPage();
-  document.querySelectorAll('[data-play]').forEach((b) => b.remove());
-}
-
-/** Let the browser paint and answer clicks between two slices of work. */
-const breathe = () =>
-  new Promise<void>((ok) => {
-    const t = setTimeout(ok, 40);
-    requestAnimationFrame(() => {
-      clearTimeout(t);
-      setTimeout(ok, 0);
-    });
-  });
+/** Let the browser paint and answer taps between two slices of work, but only once a slice has been long enough to matter. */
+let since = 0;
+const breathe = async () => {
+  if (performance.now() - since < 12) return;
+  const s = (globalThis as { scheduler?: { yield?(): Promise<void> } }).scheduler;
+  await (s?.yield ? s.yield() : new Promise((ok) => setTimeout(ok, 0)));
+  since = performance.now();
+};
 
 /** Build the islands, piece by piece, filling the bar on the start button. */
 async function build(progress: (v: number) => void) {
@@ -120,7 +112,7 @@ export async function boot() {
   r.shadowMap.enabled = true;
   r.shadowMap.type = PCFShadowMap;
   snd.on = !save.mute;
-  snd.tune = !save.still;
+  snd.tune = !!save.tune;
   provide({ inp: new Input(onKey), ui: new UI(hooks) });
   rig.calm = save.calm ?? reduced;
   inp.invert = !!save.inv;

@@ -6,7 +6,8 @@ import { paintOf } from '../play/paint';
 import { throwIn, thrown } from './bottles';
 import { toSpace, toTrial } from './orbit';
 import { frameStop, resize } from './stage';
-import { inp, play, rig, sim, snd, w } from './state';
+import { inp, play, rig, say, sim, snd, ui, w } from './state';
+import { seen } from '../visits';
 import { begin, fly, leave, lineUp, openNow } from './travel';
 import { dress, hours, nextTime, setRain, setTime, sky } from './weather';
 
@@ -35,11 +36,30 @@ export const horn = () => {
   snd.horn(T?.trial ? (T.trial.def.vehicle === 'sub' ? 'sub' : T.trial.machine ? 'car' : 'ship') : T ? 'ship' : 'plane');
   if (T) return T.honk();
   w.crowd.cheer(sim.pos, 120);
-  if (sim.pos.distanceTo(w.me.g.position) < 120) w.me.cheer();
   if (Math.hypot(sim.pos.x - w.octo.pos.x, sim.pos.z - w.octo.pos.z) < 170) {
     w.octo.squirt = 1.4;
     setTimeout(() => snd.splash(0.5), 250);
   }
+};
+
+/** Take a picture and print it. The print room is a file of its own, fetched the first time. */
+let printing = false;
+export const snap = async () => {
+  if (play.mode === 'title' || play.busy || printing || ui.modal) return;
+  printing = true;
+  play.offer = 0;
+  try {
+    snd.tick();
+    const [{ capture }, { develops }] = await Promise.all([import('./photo'), import('../ui/postcard')]);
+    const v = capture();
+    ui.dialog('photo');
+    await develops(v, snd);
+    seen('take_picture', { island: v.island?.id ?? 'sea' });
+  } catch (e) {
+    console.warn(e);
+    say('The camera did not work this time');
+  }
+  printing = false;
 };
 
 /** What the buttons in the interface do. */
@@ -48,6 +68,7 @@ export const hooks = {
   plain,
   fly,
   open: openNow,
+  snap: () => void snap(),
   home: () => play.trip?.back(),
   cool: () => play.trip?.cool(),
   space: () => toSpace(),

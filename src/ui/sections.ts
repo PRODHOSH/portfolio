@@ -13,7 +13,7 @@ import {
   skills,
   stats,
 } from '../content';
-import type { Award } from '../content';
+import type { Award, Story } from '../content';
 import type { IslandId } from '../world/islands';
 import { isSeason } from './season';
 import { BADGES } from './badges';
@@ -91,6 +91,24 @@ export const awardFacts = (a: Award) =>
     .filter((x) => x[1])
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v!)}</dd></div>`)
     .join('')}</dl>`;
+const screens = (s: Story) =>
+  (s.screens ?? [])
+    .map(
+      ([f, alt]) =>
+        `<img class="shot" src="screens/${f}.webp" alt="${esc(alt)}" width="960" height="600" loading="lazy" decoding="async">`,
+    )
+    .join('');
+/** A case study in three short answers. */
+export const storyHtml = (s: Story) =>
+  `<dl class="story">${(
+    [
+      ['The problem', s.problem],
+      ['What we did', s.work],
+      ['The result', s.result],
+    ] as const
+  )
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
+    .join('')}</dl>`;
 export const SECTIONS: Record<IslandId, Section> = {
   about: {
     kind: 'pass',
@@ -114,7 +132,7 @@ export const SECTIONS: Record<IslandId, Section> = {
       title: p.name,
       kicker: p.cat,
       thumb: thumbUrl(p.name),
-      html: `<img class="art" src="${printUrl(p.name)}" alt="${esc(p.name)} on a laptop beside its logo" width="1600" height="1280"><p>${esc(p.desc)}</p>${tags(p.stack)}<div class="row">${p.live ? ext(p.live, 'Visit the site') : ''}${p.code ? ext(p.code, 'Read the code', p.live ? 'btn quiet' : 'btn') : ''}${p.soon ? `<p class="soon">${esc(p.soon)}</p>` : ''}</div><p class="want">Want something like this? <a href="${me.call}" target="_blank" rel="noopener">Call me<span class="sr"> (opens in a new tab)</span></a></p>`,
+      html: `<img class="art" src="${printUrl(p.name)}" alt="${esc(p.name)} on a laptop beside its logo" width="1600" height="1280">${p.story ? storyHtml(p.story) + screens(p.story) : `<p>${esc(p.desc)}</p>`}${tags(p.stack)}<div class="row">${p.live ? ext(p.live, 'Visit the site') : ''}${p.story ? ext(p.story.full, 'Full case study', p.live ? 'btn quiet' : 'btn') : ''}${p.code ? ext(p.code, 'Read the code', p.live ? 'btn quiet' : 'btn') : ''}${p.soon ? `<p class="soon">${esc(p.soon)}</p>` : ''}</div><p class="want">Want something like this? <a href="${me.call}" target="_blank" rel="noopener">Call me<span class="sr"> (opens in a new tab)</span></a></p>`,
     })),
   },
   products: {

@@ -19,7 +19,7 @@ import { clamp, noise, rng } from '../core/math';
 import { heightLocal, ISLANDS, RUN, toWorld, type Island } from './islands';
 import { Kit } from './kit';
 import { C } from './props';
-import { pathMask } from './terrain';
+import { pathMask } from './bake';
 import { SKY_GLSL, U } from './time';
 import type { Town } from './towns';
 
@@ -184,7 +184,7 @@ const MIX: Record<string, [string, number][]> = {
     ['azisai', 5],
   ],
 };
-export function plant(towns: Record<string, Town>, mat: Material, density: number) {
+export async function plant(towns: Record<string, Town>, mat: Material, density: number, breathe: () => Promise<void>) {
   const g = new Group(),
     bins: Record<string, Record<string, Matrix4[]>> = {};
   for (const i of ISLANDS) {
@@ -227,6 +227,7 @@ export function plant(towns: Record<string, Town>, mat: Material, density: numbe
         ),
       );
     }
+    await breathe();
   }
   for (const kind in models) {
     const k = new Kit();
@@ -246,6 +247,7 @@ export function plant(towns: Record<string, Town>, mat: Material, density: numbe
       M.userData.at = new Vector3(i.x, 0, i.z);
       g.add(M);
     }
+    await breathe();
   }
   return g;
 }

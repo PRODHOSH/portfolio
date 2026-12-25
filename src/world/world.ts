@@ -1,7 +1,7 @@
 import { AmbientLight, DirectionalLight, Group, Mesh, PerspectiveCamera, Scene, Vector3, type Material } from 'three';
 import { inkMaterial } from './ink';
 import { byId, ISLANDS, toWorld, type IslandId } from './islands';
-import { depthMap, islandTerrain, volcanoTerrain } from './terrain';
+import { bake } from './terrain';
 import { makeSea, makeSky } from './sea';
 import { Signs } from './signs';
 import { Kit, type Person } from './kit';
@@ -9,7 +9,6 @@ import { buildTown, type Art, type Town } from './towns';
 import { claws, clouds, greatWave, plant, WAVE, weather } from './nature';
 import { beam, Cranes, Dragon, ferris, hoop, Octopus, Sparks, Volcano, Whale } from './creatures';
 import { Crowd, Fleet, spray } from './actors';
-import { Me } from './me';
 import { U } from './time';
 import { lights, Sleigh, snowman, tree } from './xmas';
 
@@ -42,7 +41,6 @@ export class World {
   petals!: Mesh;
   beam = beam();
   crowd!: Crowd;
-  me!: Me;
   fleet!: Fleet;
   sleigh!: Sleigh;
   rain!: Mesh;
@@ -76,13 +74,13 @@ export class World {
       L.shadow.radius = 1;
     }
     S.add(L, L.target);
-    this.sea = makeSea(depthMap());
+    // the ground and the sea floor are worked out elsewhere while the towns go up here
+    const { ground, depth } = bake(terrain, density < 1 ? 560 : 880);
     this.sky = makeSky();
-    S.add(this.sea, this.sky);
+    S.add(this.sky);
     await tick(0.12);
     let n = 0;
     for (const i of ISLANDS) {
-      S.add(islandTerrain(i, terrain));
       const k = new Kit();
       this.towns[i.id] = buildTown(i, k, signs, art);
       const M = k.mesh(this.snowy),
@@ -131,10 +129,9 @@ export class World {
       }
       await tick(0.12 + (++n / ISLANDS.length) * 0.6);
     }
-    S.add(volcanoTerrain(terrain));
     this.volcano = new Volcano(mat);
     S.add(this.volcano.smoke, this.volcano.lava);
-    this.plants = plant(this.towns, this.snowy, density);
+    this.plants = await plant(this.towns, this.snowy, density, () => tick(0.76));
     S.add(this.plants);
     await tick(0.84);
     const wm = waveMaterial();
@@ -152,15 +149,17 @@ export class World {
     this.fleet = new Fleet(this.boats, mat);
     this.sleigh = new Sleigh(mat);
     S.add(this.sleigh.g, this.xmas);
-    this.me = new Me(mat);
-    S.add(this.crowd.g, this.fleet.g, this.me.g);
+    S.add(this.crowd.g, this.fleet.g);
     const fall = weather(density < 0.6 ? 600 : 1500, density < 0.6 ? 1300 : 3000);
     this.petals = fall.petals;
     this.rain = fall.rain;
     S.add(this.petals, this.rain, this.sparks.pts, this.beam);
     const [lx, lz] = toWorld(byId.contact, 0, -26);
     this.beam.position.set(lx, 39, lz);
-    await tick(0.92);
+    await tick(0.88);
+    this.sea = makeSea(await depth);
+    S.add(this.sea, ...(await ground));
+    await tick(0.94);
   }
   /** Tighter shadow box for close shots, so shadows stay crisp. */
   private sr = 95;
@@ -187,7 +186,6 @@ export class World {
     this.cranes.update(t, dt, plane, yaw, flying);
     this.wheel.update(t);
     this.crowd.update(t, dt, cam.position, plane, this.speed);
-    this.me.update(t, dt, cam.position, plane);
     this.fleet.update(t, dt, plane);
     if (this.xmas.visible) {
       this.sleigh.update(t, dt, plane);

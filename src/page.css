@@ -126,6 +126,11 @@ body.plain #world {
   height: 100%;
   background: url(/page/plane.webp) 80% 0 / 600% 400% no-repeat;
 }
+@media (max-width: 760px) {
+  .plane b {
+    background-image: url(/page/plane-m.webp);
+  }
+}
 
 /* lines that rise out of themselves need room for the tails of g and p */
 .ln-mask {
@@ -330,7 +335,7 @@ body.plain #world {
   max-height: 1000px;
   overflow: clip;
   background: linear-gradient(var(--a), var(--b));
-  color: #fff;
+  color: var(--c, #fff);
 }
 .panel > div {
   padding: 32px 24px 32px var(--gut);
@@ -349,7 +354,7 @@ body.plain #world {
   letter-spacing: -0.02em;
 }
 #plain .panel .meta {
-  color: #fff;
+  color: inherit;
   font-weight: 700;
   font-size: 18px;
   margin: 14px 0 20px;
@@ -358,7 +363,26 @@ body.plain #world {
   margin: 12px 0;
 }
 #plain .panel :focus-visible {
-  outline-color: #fff;
+  outline-color: currentColor;
+}
+/* a panel that tells a case study: problem, work, result */
+.told .story {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+#plain .story dt {
+  font-weight: 700;
+  color: inherit;
+}
+.told > img {
+  filter: var(--f, none);
+}
+.told .story dd {
+  margin: 0;
+}
+#plain .told h3 {
+  font-size: clamp(36px, 4.4vw, 68px);
 }
 .index {
   display: grid;
@@ -984,6 +1008,11 @@ a:hover > .pic img {
   .panel .with {
     display: none;
   }
+  .told .story {
+    gap: 8px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
   .index li,
   #plain .index li {
     grid-template-columns: 72px minmax(0, 1fr);
@@ -1084,6 +1113,23 @@ a:hover > .pic img {
   .panel {
     top: 64px;
     height: min(540px, 100dvh - 64px);
+  }
+  /* a case study has more to say: as tall as it needs, and it only slides where the whole of it fits */
+  .told {
+    grid-template-rows: auto auto;
+    align-content: center;
+    height: auto;
+    min-height: min(700px, 100dvh - 64px);
+  }
+  .told > img {
+    aspect-ratio: 5/3.4;
+    max-height: 40vh;
+  }
+  @media (max-height: 800px) {
+    .told {
+      position: relative;
+      top: 0;
+    }
   }
 }
 @media (max-width: 640px) {

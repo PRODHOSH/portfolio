@@ -6,13 +6,13 @@
 
 | Project | What it is | Group | Live |
 | --- | --- | --- | --- |
-| Annexra | Web agency | Websites | https://annexra.in |
-| BS Prep | Learning platform | Web apps | https://bsprep.in |
-| Wanderlot | 3D board game | 3D & games | https://wanderlot.prodhosh3.workers.dev/ |
-| Orange Half | Repair studio website | Websites | Launching soon |
-| Namma Chennai | 3D city experience | 3D & games | https://chennai-diorama.pages.dev |
-| Banya | E-commerce website | Websites | https://banyaindia.com |
 | KEM Learning | LMS for a hospital | Web apps | https://kauveryemergencymedicine.com |
+| Banya | E-commerce website | Websites | https://banyaindia.com |
+| BS Prep | Learning platform | Web apps | https://bsprep.in |
+| Orange Half | Repair studio website | Websites | Launching soon |
+| Wanderlot | 3D board game | 3D & games | https://wanderlot.prodhosh3.workers.dev/ |
+| Namma Chennai | 3D city experience | 3D & games | https://chennai-diorama.pages.dev |
+| Annexra | Web agency | Websites | https://annexra.in |
 | Fall Line | Snowboard game | 3D & games | https://fall-line-83w.pages.dev |
 | Sunlights | Branding studio website | Websites | https://sun-light-nine.vercel.app |
 | WalletWise | Personal finance app | Web apps | Not public |
@@ -35,36 +35,61 @@
 | CodeCrafters | Community website | Websites | http://codecrafters.iitmbs.org |
 | Mathematics Club | Club website | Websites | http://mathematicsclubvitc.vercel.app |
 
-## Annexra
+## KEM Learning
 
-Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.
+Learning platform for Kauvery Hospital's emergency medicine PGs: courses, question banks, timed mock tests, written papers and verifiable certificates.
 
 |  |  |
 | --- | --- |
-| Kind | Web agency |
-| Group | Websites |
-| Stack | Next.js, Tailwind, SEO |
-| Live | https://annexra.in |
+| Kind | LMS for a hospital |
+| Group | Web apps |
+| Stack | Next.js 16, Supabase, Cashfree, Resend |
+| Live | https://kauveryemergencymedicine.com |
 | Source code | Private or belongs to the client |
+| Case study | https://annexra.in/work/kem-learning/ |
 
 ### Why it exists
 
-Annexra is a web agency. Its own site has to do the selling, so design, build and search all had to be handled by one person who cares about all three.
+Kauvery Hospital's emergency medicine postgraduates needed one place to study, practise and be tested.
 
 ### What it does
 
-- Presents the agency, its services and its work on a fully responsive company website
-- Backend integration for the parts of the site that talk to a server
-- Search engine optimisation as part of the build
+- Courses for emergency medicine postgraduates
+- Question banks and timed mock tests
+- Written papers
+- Certificates that can be verified
 
 ### How it is built
 
-- Next.js for the site, Tailwind for styling
-- UI/UX, frontend, backend integration, responsive design and SEO were owned end to end
+- Next.js 16 and Supabase
+- Cashfree for payments
+- Resend for email
 
-### Good to know
+## Banya
 
-Prodhosh joined Annexra as a Software Engineer in August 2026 and was promoted to Chief Technology Officer in October 2026.
+Storefront website for Banya India with a bold product-first design, shop, community and newsletter.
+
+|  |  |
+| --- | --- |
+| Kind | E-commerce website |
+| Group | Websites |
+| Stack | Web design, Frontend, E-commerce |
+| Live | https://banyaindia.com |
+| Source code | Private or belongs to the client |
+| Case study | https://annexra.in/work/banya/ |
+
+### Why it exists
+
+Banya India sells products online and wanted a storefront with a bold, product-first look.
+
+### What it does
+
+- Product-first storefront design
+- Shop, community and newsletter sections
+
+### How it is built
+
+- Web design and frontend for an e-commerce site
 
 ## BS Prep
 
@@ -108,6 +133,37 @@ Most people who start the IIT Madras BS programme have no clear idea how to prep
 
 BS Prep is an independent student project. It is not an official IIT Madras product. Prodhosh is the founding engineer.
 
+## Orange Half
+
+Site for a laptop repair and sales studio in Salem: pick what's wrong, book a bench slot, per-page share cards and a fully static build.
+
+|  |  |
+| --- | --- |
+| Kind | Repair studio website |
+| Group | Websites |
+| Stack | Next.js 16, Motion, Cloudflare |
+| Live | Launching soon |
+| Source code | Private or belongs to the client |
+| Case study | https://annexra.in/work/orange-half/ |
+
+### Why it exists
+
+A laptop repair and sales studio in Salem needed a site where a customer can say what is wrong and book a slot, instead of a page with only a phone number on it.
+
+### What it does
+
+- Pick what is wrong with the laptop and book a bench slot
+- A share card for every page
+- A fully static build
+
+### How it is built
+
+- Next.js 16, Motion for the animation, hosted on Cloudflare
+
+### Status
+
+Launching soon, so there is no public link yet.
+
 ## Wanderlot
 
 Buy the world, bankrupt your friends. A property trading game for 2 to 6 players with 22 cities, auctions and trades, in 3D or 2D, on one screen or online with a link.
@@ -134,36 +190,6 @@ Board games need everybody in one room. This one needs a link.
 
 - Three.js in plain JavaScript, with the online rooms on Cloudflare Workers
 - The dice are a real physics simulation while the server picks the numbers
-
-## Orange Half
-
-Site for a laptop repair and sales studio in Salem: pick what's wrong, book a bench slot, per-page share cards and a fully static build.
-
-|  |  |
-| --- | --- |
-| Kind | Repair studio website |
-| Group | Websites |
-| Stack | Next.js 16, Motion, Cloudflare |
-| Live | Launching soon |
-| Source code | Private or belongs to the client |
-
-### Why it exists
-
-A laptop repair and sales studio in Salem needed a site where a customer can say what is wrong and book a slot, instead of a page with only a phone number on it.
-
-### What it does
-
-- Pick what is wrong with the laptop and book a bench slot
-- A share card for every page
-- A fully static build
-
-### How it is built
-
-- Next.js 16, Motion for the animation, hosted on Cloudflare
-
-### Status
-
-Launching soon, so there is no public link yet.
 
 ## Namma Chennai
 
@@ -204,59 +230,36 @@ A city map tells you where things are. It does not tell you what happens on the 
 
 Third place in the Cloudinary November Mini-Hack, 'Celebrate Where You're From'.
 
-## Banya
+## Annexra
 
-Storefront website for Banya India with a bold product-first design, shop, community and newsletter.
+Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.
 
 |  |  |
 | --- | --- |
-| Kind | E-commerce website |
+| Kind | Web agency |
 | Group | Websites |
-| Stack | Web design, Frontend, E-commerce |
-| Live | https://banyaindia.com |
+| Stack | Next.js, Tailwind, SEO |
+| Live | https://annexra.in |
 | Source code | Private or belongs to the client |
 
 ### Why it exists
 
-Banya India sells products online and wanted a storefront with a bold, product-first look.
+Annexra is a web agency. Its own site has to do the selling, so design, build and search all had to be handled by one person who cares about all three.
 
 ### What it does
 
-- Product-first storefront design
-- Shop, community and newsletter sections
+- Presents the agency, its services and its work on a fully responsive company website
+- Backend integration for the parts of the site that talk to a server
+- Search engine optimisation as part of the build
 
 ### How it is built
 
-- Web design and frontend for an e-commerce site
+- Next.js for the site, Tailwind for styling
+- UI/UX, frontend, backend integration, responsive design and SEO were owned end to end
 
-## KEM Learning
+### Good to know
 
-Learning platform for Kauvery Hospital's emergency medicine PGs: courses, question banks, timed mock tests, written papers and verifiable certificates.
-
-|  |  |
-| --- | --- |
-| Kind | LMS for a hospital |
-| Group | Web apps |
-| Stack | Next.js 16, Supabase, Cashfree, Resend |
-| Live | https://kauveryemergencymedicine.com |
-| Source code | Private or belongs to the client |
-
-### Why it exists
-
-Kauvery Hospital's emergency medicine postgraduates needed one place to study, practise and be tested.
-
-### What it does
-
-- Courses for emergency medicine postgraduates
-- Question banks and timed mock tests
-- Written papers
-- Certificates that can be verified
-
-### How it is built
-
-- Next.js 16 and Supabase
-- Cashfree for payments
-- Resend for email
+Prodhosh joined Annexra as a Software Engineer in August 2026 and was promoted to Chief Technology Officer in October 2026.
 
 ## Fall Line
 

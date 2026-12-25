@@ -25,13 +25,13 @@ I study computer science at VIT Chennai and data science at IIT Madras, and I'm 
 
 ## Projects
 
-- [Annexra](https://annexra.in): Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.
-- [BS Prep](https://bsprep.in): Learning platform for the IIT Madras BS community: auth, enrollment, payments and live sessions, with 500+ daily active users. I'm the founding engineer.
-- [Wanderlot](https://wanderlot.prodhosh3.workers.dev/): Buy the world, bankrupt your friends. A property trading game for 2 to 6 players with 22 cities, auctions and trades, in 3D or 2D, on one screen or online with a link.
-- Orange Half: Site for a laptop repair and sales studio in Salem: pick what's wrong, book a bench slot, per-page share cards and a fully static build.
-- [Namma Chennai](https://chennai-diorama.pages.dev): Two kilometres of old Chennai in 3D, built from OpenStreetMap: walk into a temple, switch festivals, draw a kolam and send it as a postcard.
-- [Banya](https://banyaindia.com): Storefront website for Banya India with a bold product-first design, shop, community and newsletter.
 - [KEM Learning](https://kauveryemergencymedicine.com): Learning platform for Kauvery Hospital's emergency medicine PGs: courses, question banks, timed mock tests, written papers and verifiable certificates.
+- [Banya](https://banyaindia.com): Storefront website for Banya India with a bold product-first design, shop, community and newsletter.
+- [BS Prep](https://bsprep.in): Learning platform for the IIT Madras BS community: auth, enrollment, payments and live sessions, with 500+ daily active users. I'm the founding engineer.
+- Orange Half: Site for a laptop repair and sales studio in Salem: pick what's wrong, book a bench slot, per-page share cards and a fully static build.
+- [Wanderlot](https://wanderlot.prodhosh3.workers.dev/): Buy the world, bankrupt your friends. A property trading game for 2 to 6 players with 22 cities, auctions and trades, in 3D or 2D, on one screen or online with a link.
+- [Namma Chennai](https://chennai-diorama.pages.dev): Two kilometres of old Chennai in 3D, built from OpenStreetMap: walk into a temple, switch festivals, draw a kolam and send it as a postcard.
+- [Annexra](https://annexra.in): Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.
 - [Fall Line](https://fall-line-83w.pages.dev): Your GitHub year is a mountain. Type a username and ride down a slope shaped by that contribution graph, land tricks, take photos and share the run.
 - [Sunlights](https://sun-light-nine.vercel.app): Website for a branding, printing and digital marketing studio in Salem, running since 2012: fifteen services, a portfolio of real work and project enquiries.
 - WalletWise: Money app for hostel students: one safe-to-spend number each morning, budgets on your allowance cycle and entries read from bank SMS.

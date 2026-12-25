@@ -13,6 +13,7 @@ export function onKey(k: string): void {
     return;
   }
   if (k === 'KeyH') return horn();
+  if (k === 'KeyP') return hooks.snap();
   if (play.space?.on) {
     if (/^(Digit|Numpad)[1-9]$/.test(k)) return hooks.goal(play.space.spots.filter((s) => s.planet)[+k.slice(-1) - 1].id);
     if (play.trip!.key(k)) return;

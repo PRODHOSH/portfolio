@@ -95,16 +95,52 @@ export type Project = {
   live?: string;
   code?: string;
   soon?: string; // not public yet: shown as a tag, card isn't a link
+  story?: Story;
+};
+/** A short case study, taken from the full one on annexra.in. Only what is written there: no numbers nobody measured. */
+export type Story = {
+  problem: string;
+  work: string;
+  result: string;
+  full: string;
+  /** Real screens, in public/screens. */
+  screens?: [file: string, alt: string][];
 };
 
 export const projects: Project[] = [
   {
-    name: 'Annexra',
-    cat: 'Web agency',
+    name: 'KEM Learning',
+    cat: 'LMS for a hospital',
+    group: 'Web apps',
+    desc: "Learning platform for Kauvery Hospital's emergency medicine PGs: courses, question banks, timed mock tests, written papers and verifiable certificates.",
+    stack: ['Next.js 16', 'Supabase', 'Cashfree', 'Resend'],
+    live: 'https://kauveryemergencymedicine.com',
+    story: {
+      problem:
+        'Doctors training in emergency medicine study between shifts. Lessons, practice questions and tests were scattered across drives, chats and paper.',
+      work: 'One invite-only platform shaped around how the department teaches. Faculty set the order. Residents learn, practise, sit timed tests and get written papers back with feedback.',
+      result: "The department's teaching lives in one place, and anyone can check a certificate online.",
+      full: 'https://annexra.in/work/kem-learning/',
+    },
+  },
+  {
+    name: 'Banya',
+    cat: 'E-commerce website',
     group: 'Websites',
-    desc: 'Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.',
-    stack: ['Next.js', 'Tailwind', 'SEO'],
-    live: 'https://annexra.in',
+    desc: 'Storefront website for Banya India with a bold product-first design, shop, community and newsletter.',
+    stack: ['Web design', 'Frontend', 'E-commerce'],
+    live: 'https://banyaindia.com',
+    story: {
+      problem:
+        'Five very different shelves, from car shampoo to pet shampoo, had to feel like one brand and be easy to buy from.',
+      work: 'A calm shop with clear paths into every shelf, product pages that explain the formula and a finder that asks two questions, then picks the bottle. Order tracking, a blog and WhatsApp help are built in.',
+      result: 'One premium shop for all five, clear and easy to use from a phone.',
+      full: 'https://annexra.in/work/banya/',
+      screens: [
+        ['banya-finder', 'Banya product finder: two questions lead to one product'],
+        ['banya-shelves', 'Banya categories: auto, home, personal care, pet shampoo and tools'],
+      ],
+    },
   },
   {
     name: 'BS Prep',
@@ -116,6 +152,24 @@ export const projects: Project[] = [
     code: 'https://github.com/PRODHOSH/bs-prep',
   },
   {
+    name: 'Orange Half',
+    cat: 'Repair studio website',
+    group: 'Websites',
+    soon: 'Launching soon',
+    desc: "Site for a laptop repair and sales studio in Salem: pick what's wrong, book a bench slot, per-page share cards and a fully static build.",
+    stack: ['Next.js 16', 'Motion', 'Cloudflare'],
+    story: {
+      problem: 'Repair shops look alike online: stock photos, crowded price lists and no reason to trust one over the next.',
+      work: 'The brand came first: a mark, one typeface and a single orange. Then a full set of art-directed pictures, and a site for repairs, the shop and booking.',
+      result: 'A repair studio that looks as careful as the work on its bench.',
+      full: 'https://annexra.in/work/orange-half/',
+      screens: [
+        ['orange-half-services', 'Orange Half service list: seven things we do, all of them properly'],
+        ['orange-half-shop', 'Orange Half shop: machines and parts, picked by technicians'],
+      ],
+    },
+  },
+  {
     name: 'Wanderlot',
     cat: '3D board game',
     group: '3D & games',
@@ -123,14 +177,6 @@ export const projects: Project[] = [
     stack: ['Three.js', 'JavaScript', 'Cloudflare Workers'],
     live: 'https://wanderlot.prodhosh3.workers.dev/',
     code: 'https://github.com/PRODHOSH/wanderlot',
-  },
-  {
-    name: 'Orange Half',
-    cat: 'Repair studio website',
-    group: 'Websites',
-    soon: 'Launching soon',
-    desc: "Site for a laptop repair and sales studio in Salem: pick what's wrong, book a bench slot, per-page share cards and a fully static build.",
-    stack: ['Next.js 16', 'Motion', 'Cloudflare'],
   },
   {
     name: 'Namma Chennai',
@@ -142,20 +188,12 @@ export const projects: Project[] = [
     code: 'https://github.com/PRODHOSH/chennai-diorama',
   },
   {
-    name: 'Banya',
-    cat: 'E-commerce website',
+    name: 'Annexra',
+    cat: 'Web agency',
     group: 'Websites',
-    desc: 'Storefront website for Banya India with a bold product-first design, shop, community and newsletter.',
-    stack: ['Web design', 'Frontend', 'E-commerce'],
-    live: 'https://banyaindia.com',
-  },
-  {
-    name: 'KEM Learning',
-    cat: 'LMS for a hospital',
-    group: 'Web apps',
-    desc: "Learning platform for Kauvery Hospital's emergency medicine PGs: courses, question banks, timed mock tests, written papers and verifiable certificates.",
-    stack: ['Next.js 16', 'Supabase', 'Cashfree', 'Resend'],
-    live: 'https://kauveryemergencymedicine.com',
+    desc: 'Full company website for Annexra. UI/UX, frontend, backend integration, responsive design and SEO, owned end to end.',
+    stack: ['Next.js', 'Tailwind', 'SEO'],
+    live: 'https://annexra.in',
   },
   {
     name: 'Fall Line',

@@ -1,7 +1,21 @@
 import { smallPrint } from '../legal';
-import { about, awards, certs, education, experience, faq, me, products, projects, services, skills, stats } from '../content';
+import {
+  about,
+  awards,
+  certs,
+  education,
+  experience,
+  faq,
+  me,
+  products,
+  projects,
+  services,
+  skills,
+  stats,
+  type Story,
+} from '../content';
 import { BADGES } from './badges';
-import { logoUrl, printUrl, rosette, thumbUrl, tidy } from './sections';
+import { logoUrl, printUrl, rosette, storyHtml, thumbUrl, tidy } from './sections';
 /** The whole portfolio as an ordinary page: for clients in a hurry, search engines, screen readers and old phones. Baked into
     index.html at build time, so it reads fine with no script at all. page.ts only adds the movement. */
 const e = (s: string) => tidy(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -23,15 +37,15 @@ const STEPS: [string, string][] = [
   ['Watch it take shape', 'I design and build together, so what you approve is what you get.'],
   ['Go live', 'I put it online, set it up for search and hand you the keys.'],
 ];
-/** The big ones, each with the two colours its picture is lit with, so the panel and the picture are one surface. */
-const FRONT: Record<string, [top: string, bottom: string]> = {
-  'BS Prep': ['#17374b', '#214b63'],
+/** The big ones, each with the two colours its picture is lit with, so the panel and the picture are one surface.
+    Then the colour of the words, and how much to dim a picture that is too bright for white words. */
+const FRONT: Record<string, [top: string, bottom: string, words?: string, light?: number]> = {
   'KEM Learning': ['#801741', '#a72158'],
+  Banya: ['#a67c10', '#dba51a', '#1d1503'],
+  'BS Prep': ['#17374b', '#214b63'],
+  'Orange Half': ['#993e0c', '#c55417', '#fff', 0.88],
   Wanderlot: ['#0c5676', '#117199'],
   'Namma Chennai': ['#12554c', '#1b7166'],
-  Annexra: ['#173b93', '#2050bf'],
-  'Fall Line': ['#892c0f', '#b13c16'],
-  'Red Radiance': ['#930a18', '#c01023'],
 };
 /** Where each camp sits on the mountain picture, newest role at the top. */
 const CAMPS: [x: number, y: number][] = [
@@ -43,16 +57,18 @@ const CAMPS: [x: number, y: number][] = [
   [56.6, 50],
   [42.8, 60],
 ];
-const links = (p: { name: string; live?: string; code?: string }) => {
+const links = (p: { name: string; live?: string; code?: string; story?: Story }) => {
   const l = [
+    p.story && a(p.story.full, `Full case study<span class="sr"> of ${e(p.name)}</span>`),
     p.live && a(p.live, `Visit site<span class="sr"> for ${e(p.name)}</span>`),
     p.code && a(p.code, `Source code<span class="sr"> for ${e(p.name)}</span>`),
   ].filter(Boolean);
   return l.length ? `<p class="go">${l.join('')}</p>` : '';
 };
 const panel = (p: (typeof projects)[0]) => {
-  const [x, y] = FRONT[p.name];
-  return `<li class="panel" style="--a:${x};--b:${y}"><div><h3>${e(p.name)}</h3><p class="meta">${e(p.cat)}</p><p>${e(p.desc)}</p><p class="with">Made with ${p.stack.map(e).join(', ')}</p>${links(p)}</div><img src="${printUrl(p.name)}" alt="${e(p.name)} on a laptop beside its logo" width="1600" height="1280" loading="lazy" decoding="async"></li>`;
+  const [x, y, z, f] = FRONT[p.name],
+    s = p.story;
+  return `<li class="panel${s ? ' told' : ''}" style="--a:${x};--b:${y}${z ? `;--c:${z}` : ''}${f ? `;--f:brightness(${f})` : ''}"><div><h3>${e(p.name)}</h3><p class="meta">${e(p.cat)}</p>${s ? storyHtml(s) : `<p>${e(p.desc)}</p><p class="with">Made with ${p.stack.map(e).join(', ')}</p>`}${links(p)}</div><img src="${printUrl(p.name)}" alt="${e(p.name)} on a laptop beside its logo" width="1600" height="1280" loading="lazy" decoding="async"></li>`;
 };
 const row = (p: (typeof projects)[0]) =>
   `<li data-print="${printUrl(p.name)}"><img src="${thumbUrl(p.name)}" alt="" width="768" height="768" loading="lazy" decoding="async"><h4>${e(p.name)}</h4><p class="meta">${e(p.cat)}${p.soon ? `, ${e(p.soon.toLowerCase())}` : ''}</p><p>${e(p.desc)}</p>${links(p)}</li>`;
@@ -173,7 +189,7 @@ export function plainHtml() {
 <div class="bar"><div class="w"><a class="who" href="#p-top">${e(me.name)}</a><nav aria-label="Sections">${NAV.map(([i, t]) => a(`#p-${i}`, t)).join('')}</nav><details class="jump"><summary>Menu</summary><div>${NAV.map(([i, t]) => a(`#p-${i}`, t)).join('')}<button type="button" data-play>Fly the islands</button></div></details><button type="button" data-play class="btn quiet">Fly the islands</button><a class="btn" href="#p-contact">Hire me</a></div></div>
 <header id="p-top" class="hero">${scene()}<div class="w"><h1>Prodhosh builds websites, apps and software</h1><p class="lead">I'm a freelance full-stack developer and designer in Chennai. Bring me the idea and I'll design it, build it and put it online.</p><p class="cta">${a(me.call, 'Book a free 15-minute call', 'btn')}${a('#p-work', 'See the work', 'btn quiet')}</p></div><svg class="foam" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30Q40 21 80 31Q136 21 192 37Q224 16 256 24Q312 4 368 31Q400 13 432 29Q496 17 560 33Q600 13 640 25Q680 4 720 22Q768 11 816 30Q856 18 896 31Q944 7 992 24Q1040 8 1088 34Q1128 16 1168 27Q1224 18 1280 30Q1360 22 1440 31V60Z"/></svg></header>
 <section class="p-intro"><div class="w"><p class="iam">${e(about.lead)}</p><dl>${stats.map((s) => `<div><dt>${e(s.label)}</dt><dd data-count="${s.value}" data-after="${s.suffix}">${s.value}${s.suffix}</dd></div>`).join('')}</dl></div></section>
-<section id="p-work" class="p-work"><div class="w"><h2>Selected work</h2><p class="lead">Real work for agencies, a hospital, shops and students, including a learning platform with 500+ daily users.</p></div><ul class="deck">${front.map(panel).join('')}</ul><div class="w"><h3 class="sub">And ${more.length} more</h3><ul class="index">${more.map(row).join('')}</ul></div></section>
+<section id="p-work" class="p-work"><div class="w"><h2>Selected work</h2><p class="lead">A hospital, an online shop and a repair studio, told from problem to result. Then a platform with 500+ daily users, and two worlds built for fun.</p></div><ul class="deck">${front.map(panel).join('')}</ul><div class="w"><h3 class="sub">And ${more.length} more</h3><ul class="index">${more.map(row).join('')}</ul></div></section>
 ${sec('products', 'Made to be used', `<ul class="tools">${products.map((p) => `<li>${a(p.href, `<span class="pic"><img src="${thumbUrl(p.name)}" alt="" width="768" height="768" loading="lazy" decoding="async"></span><h3>${e(p.name)}</h3>`)}<p class="meta">${e(p.kind)}</p><p>${e(p.line)}</p>${p.cmd ? `<button type="button" class="cmd" data-clip="${e(p.cmd)}"><code>${e(p.cmd)}</code><span>Copy</span></button>` : ''}</li>`).join('')}</ul>`, 'Free tools anyone can install today.')}
 ${sec('services', 'What I can build for you', `<ul class="svc">${services.map((s) => `<li><h3>${e(s.title)}</h3><p>${e(s.body)}</p></li>`).join('')}</ul><h3 class="sub">How it goes</h3><div class="route"><svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path class="dash" d="M-60 150C40 150 60 60 150 60S330 150 450 130 620 40 750 60 930 150 1050 110 1180 20 1290 -20"/></svg>${plane('route')}<ol>${STEPS.map(([t, b]) => `<li><h4>${t}</h4><p>${b}</p></li>`).join('')}</ol></div>`)}
 <section id="p-experience" class="p-experience"><div class="w"><div class="peak"><h2>The climb so far</h2><div class="hill"><img src="page/mountain.webp" alt="" width="1400" height="718" loading="lazy" decoding="async">${jobs.roles.map((r, i) => `<a href="#job-${i}" style="left:${CAMPS[i][0]}%;top:${CAMPS[i][1]}%" aria-label="${e(r.title)} at ${e(r.org)}">${logo(r.logo)}</a>`).join('')}${plane('hill')}</div></div><ol class="jobs">${jobs.roles.map((r, i) => `<li id="job-${i}">${logo(r.logo)}<h3>${e(r.title)}</h3><p class="meta">${e(r.org)}, ${e(r.when)}</p><p>${e(r.body)}</p></li>`).join('')}</ol></div></section>

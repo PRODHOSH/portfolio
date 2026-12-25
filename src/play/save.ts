@@ -24,7 +24,12 @@ export type Save = {
   calm?: boolean;
   inv?: boolean;
   mute?: boolean;
-  still?: boolean;
+  /** Pictures taken so far. */
+  shots?: number;
+  /** The picture for a full stamp book has been offered. */
+  last?: boolean;
+  /** Music is off until somebody asks for it. */
+  tune?: boolean;
   xmas?: boolean;
 };
 export const save: Save = (() => {

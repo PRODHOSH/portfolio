@@ -21,3 +21,9 @@ export const hidePage = () => {
   body.classList.remove('plain');
   address(false);
 };
+/** No 3D here, or it broke: show the whole portfolio as an ordinary page and take away the ways into the game. */
+export const plainOnly = () => {
+  body.classList.remove('loading');
+  showPage();
+  document.querySelectorAll('[data-play]').forEach((b) => b.remove());
+};
