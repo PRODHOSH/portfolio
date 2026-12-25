@@ -1270,3 +1270,11 @@ a:hover > .pic img {
     transition: none !important;
   }
 }
+
+/* the page for addresses that do not exist: only the sea, as tall as the window */
+#plain .lost {
+  min-height: 100dvh;
+}
+#plain .lost .btn.quiet {
+  display: inline-flex;
+}

@@ -4,7 +4,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { docs, siteUrl } from './scripts/docs';
 import { CLARITY_ID } from './src/ids';
 import { privacyHtml, smallPrint, termsHtml } from './src/legal';
-import { plainHtml, titleLinks } from './src/ui/plain';
+import { lostHtml, plainHtml, titleLinks } from './src/ui/plain';
 
 /**
  * The page may only talk to itself and to the visit counters. That rule lives in public/_headers, but GitHub Pages does not read that file, so it
@@ -24,7 +24,7 @@ const security = (api: string, clarity: string): Plugin => ({
     // prodhosh.me/admin leads to the admin page of the worker
     if (api) writeFileSync(at('_redirects'), `/admin ${new URL('/admin', api).href} 302\n`);
     const policy = rules.match(/Content-Security-Policy: (.*)/)![1].replace(/; frame-ancestors [^;]*/, ''); // only works as a header
-    for (const f of ['index.html', 'privacy.html', 'terms.html'])
+    for (const f of ['index.html', 'privacy.html', 'terms.html', '404.html'])
       writeFileSync(
         at(f),
         readFileSync(at(f), 'utf8').replace(
@@ -62,6 +62,7 @@ export default defineConfig(({ mode }) => {
             .replace('<!--small-print-->', () => smallPrint(true))
             .replace('<!--privacy-->', () => privacyHtml())
             .replace('<!--terms-->', () => termsHtml())
+            .replace('<!--lost-->', () => lostHtml())
             .replaceAll('%SITE%', site),
       },
       security(env.VITE_API_URL ?? '', clarity),
@@ -71,7 +72,7 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       chunkSizeWarningLimit: 900,
       rolldownOptions: {
-        input: ['index.html', 'privacy.html', 'terms.html'],
+        input: ['index.html', 'privacy.html', 'terms.html', '404.html'],
         output: {
           // libraries change rarely: in a file of their own they stay in the visitor's cache when the site is updated
           codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] },
