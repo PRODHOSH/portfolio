@@ -1,0 +1,6 @@
+# Everybody is welcome, people and machines.
+User-agent: *
+Allow: /
+
+# The site as Markdown: https://prodhosh.me/llms.txt
+Sitemap: https://prodhosh.me/sitemap.xml

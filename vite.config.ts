@@ -1,0 +1,73 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { docs, siteUrl } from './scripts/docs';
+import { plainHtml, titleLinks } from './src/ui/plain';
+
+/**
+ * The page may only talk to itself and to the visit counters. That rule lives in public/_headers, but GitHub Pages does not read that file, so it
+ * is copied into the page as well. When there is an API, its address is added first.
+ */
+const security = (api: string, clarity: string): Plugin => ({
+  name: 'security',
+  apply: 'build',
+  writeBundle(o) {
+    const at = (f: string) => join(o.dir!, f);
+    let rules = readFileSync(at('_headers'), 'utf8');
+    if (api) rules = rules.replace("connect-src 'self'", `connect-src 'self' ${new URL(api).origin}`);
+    if (clarity)
+      for (const d of ['script-src', 'connect-src', 'img-src'])
+        rules = rules.replace(`${d} 'self'`, `${d} 'self' https://*.clarity.ms https://c.bing.com`);
+    writeFileSync(at('_headers'), rules);
+    const policy = rules.match(/Content-Security-Policy: (.*)/)![1].replace(/; frame-ancestors [^;]*/, ''); // only works as a header
+    writeFileSync(
+      at('index.html'),
+      readFileSync(at('index.html'), 'utf8').replace(
+        '<meta charset="utf-8">',
+        `$&\n<meta http-equiv="Content-Security-Policy" content="${policy}">`,
+      ),
+    );
+  },
+});
+/** llms.txt, the Markdown pages, sitemap and robots, with the address the site is being built for. */
+const paperwork = (site: string): Plugin => ({
+  name: 'paperwork',
+  apply: 'build',
+  writeBundle(o) {
+    for (const [f, text] of Object.entries(docs(site))) {
+      mkdirSync(dirname(join(o.dir!, f)), { recursive: true });
+      writeFileSync(join(o.dir!, f), text);
+    }
+  },
+});
+export default defineConfig(({ mode }) => {
+  const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') },
+    site = siteUrl(env);
+  return {
+    base: './', // works at the root of a domain and in a folder, such as a GitHub Pages project
+    // the ordinary page is written into the HTML at build time, so it needs no script
+    plugins: [
+      {
+        name: 'plain-page',
+        transformIndexHtml: (h) =>
+          h
+            .replace('<!--plain-->', () => plainHtml())
+            .replace('<!--links-->', () => titleLinks())
+            .replace('%COUNTERS%', env.VITE_CLARITY_ID ? 'Google Analytics and Microsoft Clarity' : 'Google Analytics')
+            .replaceAll('%SITE%', site),
+      },
+      security(env.VITE_API_URL ?? '', env.VITE_CLARITY_ID ?? ''),
+      paperwork(site),
+    ],
+    build: {
+      target: 'es2022',
+      chunkSizeWarningLimit: 900,
+      rolldownOptions: {
+        output: {
+          // libraries change rarely: in a file of their own they stay in the visitor's cache when the site is updated
+          codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] },
+        },
+      },
+    },
+  };
+});
