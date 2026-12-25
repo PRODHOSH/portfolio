@@ -55,7 +55,11 @@ export class Guard {
         this.broken = false;
       },
       'expired-callback': () => (this.pass = ''),
-      'before-interactive-callback': this.asks,
+      'before-interactive-callback': () => {
+        this.broken = false; // it stumbled, tried again by itself, and is fine
+        this.box.classList.add('asks');
+        this.asks();
+      },
       'error-callback': () => {
         this.pass = '';
         this.broken = true;
@@ -84,6 +88,7 @@ export class Guard {
     if (this.id) this.api?.remove(this.id);
     this.id = this.pass = '';
     this.broken = false;
+    this.box.classList.remove('asks');
     this.going = undefined;
   }
 }

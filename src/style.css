@@ -2831,7 +2831,7 @@ dialog#hangar {
 .dots label:has(:checked) {
   box-shadow: 0 0 0 3px var(--red);
 }
-#n-check:has(iframe) {
+#n-check.asks {
   margin-top: 10px;
 }
 dialog#notes {
