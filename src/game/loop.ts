@@ -40,7 +40,7 @@ const showOff = (dt: number) => {
   rig.cam.getWorldDirection(fwd);
   side.set(-fwd.z, 0, fwd.x).normalize();
   const x = (up ? 0.16 : 0.66) + Math.sin(t * 0.37) * 0.03 + lean.x * 0.08,
-    y = (up ? -0.44 : 0.4) + Math.sin(t * 0.8) * 0.035 - lean.y * 0.08,
+    y = (up ? -0.57 : 0.4) + Math.sin(t * 0.8) * 0.035 - lean.y * 0.08,
     g = plane.g;
   g.position
     .copy(cam)

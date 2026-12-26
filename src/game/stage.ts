@@ -41,7 +41,9 @@ export const frameStop = (i: Island, n: number) => {
 
 export const titleShot = () => {
   const up = innerHeight > innerWidth;
-  rig.shot = up ? { cam: V(-4, 20, -120), look: V(-54, 52, -330) } : { cam: V(26, 30, -84), look: V(-62, 47, -300) };
+  rig.shot = up
+    ? { cam: V(10, 22, -70), look: V(-60, 112, -330) } /* tilted up, so the sun, the wave and Fuji all sit below the buttons */
+    : { cam: V(26, 30, -84), look: V(-62, 47, -300) };
 };
 
 export const resize = () => {
