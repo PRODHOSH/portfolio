@@ -232,10 +232,19 @@ export class Kit {
       { ...o, rx: E.x, ry: E.y, rz: E.z },
     );
   }
-  ball(x: number, y: number, z: number, rx: number, ry: number, rz: number, color: string, o?: O & { lo?: boolean }) {
-    // small balls need fewer sides to look round
+  ball(
+    x: number,
+    y: number,
+    z: number,
+    rx: number,
+    ry: number,
+    rz: number,
+    color: string,
+    o?: O & { lo?: boolean; hi?: boolean },
+  ) {
+    // small balls need fewer sides to look round, the ones you fly into need more
     const size = Math.max(rx, ry, rz) * this.scale,
-      seg = size < 0.16 ? 8 : size < 0.4 ? 12 : 16;
+      seg = o?.hi ? 30 : size < 0.16 ? 8 : size < 0.4 ? 12 : 16;
     this.add(
       o?.lo ? get('i', () => new IcosahedronGeometry(1, 1)) : get('s' + seg, () => new SphereGeometry(1, seg, seg * 0.75)),
       x,

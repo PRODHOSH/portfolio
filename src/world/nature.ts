@@ -268,27 +268,76 @@ function free(i: Island, t: Town, x: number, z: number, pad: number) {
   for (const [cx, cz, hx, hz] of t.clear ?? []) if (Math.abs(x - cx) < hx + pad && Math.abs(z - cz) < hz + pad) return false;
   return true;
 }
+/**
+ * Clouds are paper left white: no key line, a flat foot, and three tones that step down from the lit crown.
+ * They are always cream on top, wherever the sun stands, because a shaded cloud drawn in ink reads as a stone.
+ */
+export const cloudMaterial = (foam = false) =>
+  new ShaderMaterial({
+    uniforms: { ...U },
+    defines: foam ? { FOAM: 1 } : {},
+    vertexShader: /* glsl */ `varying vec3 vW,vN; varying float vH; uniform float uTime;
+      void main(){ vec3 p=position; vH=p.y;
+#ifndef FOAM
+ p.y=max(p.y,sin(p.x*.21)*.5);
+#endif
+ mat4 M=modelMatrix;
+#ifdef USE_INSTANCING
+ M=M*instanceMatrix;
+#endif
+ vec4 w=M*vec4(p,1.); vW=w.xyz; vN=normalize(mat3(M)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: /* glsl */ `varying vec3 vW,vN; varying float vH; uniform vec3 uFoam; ${SKY_GLSL}
+      void main(){ vec3 n=normalize(vN),v=vW-cameraPosition; float d=length(v); vec3 l=normalize(vec3(uSunDir.x*.6,.8,uSunDir.z*.6));
+        float k=dot(n,l)*.62+
+#ifdef FOAM
+ .30
+#else
+ clamp(vH/15.,0.,1.)*.62
+#endif
+ +(vn(vW.xz*.16+vH*.2)-.5)*.12;
+        vec3 top=mix(uFoam,vec3(1.,.985,.95),.5*(1.-uNight))*mix(vec3(1.),uLight,.5), mid=mix(uBand,uMid,.34), low=mix(mix(uBand,uMid,.8),uShade,.24);
+        k+=(1.-smoothstep(.03,.09,abs(fract(vH*.085+vn(vW.xz*.07)*.9)-.5)))*.045; /* a few carved curls inside the shade */
+        vec3 c=mix(low,mid,smoothstep(.20,.225,k)); c=mix(c,top,smoothstep(.50,.525,k));
+        c=mix(c,fogCol(v/d),min(.72,fogAmt(d)*.8)); 
+#ifdef FOAM
+ gl_FragColor=vec4(c,.985);
+#else
+ gl_FragColor=vec4(c,0.);
+#endif
+ }`,
+  });
 export function clouds(mat: Material) {
   const g = new Group(),
     r = rng(5);
-  for (let i = 0; i < 26; i++) {
-    const k = new Kit(),
-      n = 4 + Math.floor(r() * 4),
-      id = 0.985;
+  // near ones to fly through, then great banks standing on the horizon
+  for (let i = 0; i < 34; i++) {
+    const far = i >= 22,
+      k = new Kit(),
+      n = 5 + Math.floor(r() * 4),
+      id = 0.985,
+      peak = 0.3 + r() * 0.4;
     for (let j = 0; j < n; j++) {
-      const s = 7 + r() * 8,
-        x = (j - n / 2) * 9;
-      k.ball(x, s * 0.35, (r() - 0.5) * 9, s, s * 0.62, s * 0.8, C.white, { id });
+      const u = j / (n - 1),
+        tall = Math.max(0.3, 1 - Math.abs(u - peak) * 1.7),
+        s = 5.5 + tall * (7 + r() * 3.5),
+        x = (u - 0.5) * n * 9.5;
+      k.ball(x, s * 0.3 + tall * 3, (r() - 0.5) * 7, s * 1.12, s * 0.86, s * 0.9, C.white, { id, hi: !far });
+      if (tall > 0.55)
+        k.ball(x + (r() - 0.5) * 9, s * 0.95 + tall * 4, (r() - 0.5) * 5, s * 0.68, s * 0.62, s * 0.62, C.white, {
+          id,
+          hi: !far,
+        });
     }
-    k.ball(0, 0, 0, n * 5.6, 2.6, 9, C.white, { id });
+    k.ball(0, 0, 0, n * 6, 3.4, 9, C.white, { id });
     const m = k.mesh(mat),
-      a = r() * 6.28,
-      d = 260 + Math.sqrt(r()) * 950;
-    m.position.set(-60 + Math.cos(a) * d, 105 + r() * 85, -90 + Math.sin(a) * d);
-    m.rotation.y = r() * 0.6;
+      a = far ? ((i - 22) / 12) * 6.283 + r() * 0.35 : r() * 6.28,
+      d = far ? 1080 + r() * 260 : 240 + Math.sqrt(r()) * 760;
+    m.position.set(-60 + Math.cos(a) * d, far ? 34 + r() * 46 : 112 + r() * 86, -90 + Math.sin(a) * d);
+    m.rotation.y = far ? 1.57 - a : r() * 0.6;
+    m.scale.setScalar(far ? 2.6 + r() * 2 : 0.8 + r() * 0.7);
     m.receiveShadow = false;
     m.castShadow = false;
-    m.userData.v = 1.4 + r() * 2;
+    m.userData.v = far ? 0 : 1.4 + r() * 2;
     g.add(m);
   }
   return g;

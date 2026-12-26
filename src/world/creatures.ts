@@ -770,10 +770,10 @@ export class Volcano {
   lava: Mesh;
   private m = new Matrix4();
   private q = new Quaternion();
-  constructor(mat: Material) {
+  constructor(mat: Material, puff: Material) {
     const k = new Kit();
     k.ball(0, 0, 0, 1, 0.86, 1, '#cfc2cc', { id: 0.985 });
-    this.smoke = new InstancedMesh(k.mesh(mat).geometry, mat, 22);
+    this.smoke = new InstancedMesh(k.mesh(puff).geometry, puff, 22);
     this.smoke.frustumCulled = false;
     const r = rng(4);
     for (let i = 0; i < 22; i++) this.s.push({ t: i / 22, x: r() - 0.5, z: r() - 0.5, r: 0.7 + r() * 0.6 });

@@ -6,7 +6,7 @@ import { makeSea, makeSky } from './sea';
 import { Signs } from './signs';
 import { Kit, type Person } from './kit';
 import { buildTown, type Art, type Town } from './towns';
-import { claws, clouds, greatWave, plant, WAVE, weather } from './nature';
+import { claws, cloudMaterial, clouds, greatWave, plant, WAVE, weather } from './nature';
 import { beam, Cranes, Dragon, ferris, hoop, Octopus, Sparks, Volcano, Whale } from './creatures';
 import { Crowd, Fleet, spray } from './actors';
 import { U } from './time';
@@ -129,15 +129,15 @@ export class World {
       }
       await tick(0.12 + (++n / ISLANDS.length) * 0.6);
     }
-    this.volcano = new Volcano(mat);
+    this.volcano = new Volcano(mat, cloudMaterial(true));
     S.add(this.volcano.smoke, this.volcano.lava);
     this.plants = await plant(this.towns, this.snowy, density, () => tick(0.76));
     S.add(this.plants);
     await tick(0.84);
     const wm = waveMaterial();
-    this.wave.add(greatWave(wm), claws(mat));
+    this.wave.add(greatWave(wm), claws(cloudMaterial(true)));
     S.add(this.wave);
-    this.clouds = clouds(mat);
+    this.clouds = clouds(cloudMaterial());
     S.add(this.clouds);
     this.octo = new Octopus(mat);
     this.dragon = new Dragon(mat);
@@ -249,6 +249,8 @@ function waveMaterial() {
     vec3 wc=mix(vec3(.035,.13,.33),vec3(.24,.50,.62),a1); wc=mix(wc,vec3(.93,.87,.74),(smoothstep(.80,.83,st)-smoothstep(.93,.96,st))*smoothstep(.05,.2,wt));
     float fo=vn(vec2(wv*46.,wt*30.-uTime*.3)); wc=mix(wc,vec3(.96,.92,.82),smoothstep(.42,.5,vColor.b*.82+fo*.34-.12)); wc=mix(wc,vec3(.96,.92,.82),smoothstep(2.6,1.2,vW.y+fo*2.)); if(wv>1.5){ vec2 e=vec2(vW.x+${(-WAVE.x).toFixed(1)}-9.,(vW.y-16.)*1.12); float q=length(e)+(vn(vW.xy*.16+uTime*.12)-.5)*4.; float s2=fract(q*.115-uTime*.05); wc=mix(vec3(.035,.13,.33),vec3(.24,.50,.62),step(.5,s2)-step(.78,s2)); wc=mix(wc,vec3(.96,.92,.82),max(step(.9,s2),smoothstep(3.,2.4,vW.y+vn(vW.xy*.4)*2.))); } vec3 inkBase=wc;`,
     );
+    // no key line where the foam of the wave runs out into the foam on the sea: the two are one shape
+    s.fragmentShader = s.fragmentShader.replace('max(.06,vId)', 'vId*smoothstep(1.,8.,vW.y)');
   };
   m.customProgramCacheKey = () => 'wave';
   return m;

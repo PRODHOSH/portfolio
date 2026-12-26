@@ -4,8 +4,11 @@ import { V, play, post, q, r, rig, small, ui, w } from './state';
 
 /** The picture itself: its size, how sharp it is, and where the camera stands when it is not following the plane. */
 const ray = new Raycaster();
-/** Pixels drawn per screen pixel. */
-export let dpr = Math.min(devicePixelRatio, small ? 1.6 : 2);
+/**
+ * Pixels drawn per screen pixel. An ordinary screen gets one and a half, so the ink lines have clean edges there as well;
+ * quality.ts takes it back on machines that cannot keep up.
+ */
+export let dpr = small ? Math.min(devicePixelRatio, 1.6) : Math.min(Math.max(devicePixelRatio, 1.5), 2);
 
 /** Stand the camera at one stop of an island, clear of roofs and of the card. */
 export const frameStop = (i: Island, n: number) => {

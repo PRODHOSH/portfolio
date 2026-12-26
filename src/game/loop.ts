@@ -72,6 +72,7 @@ export const pose = (dt: number, c: Controls) => {
   });
 };
 
+let adrift = false;
 export const step = (dt: number) => {
   play.time += dt;
   play.frame++;
@@ -109,6 +110,8 @@ export const step = (dt: number) => {
     }
   }
   if (play.mode !== 'title') hints(dt, !!(c.turn || c.pitch || c.power || c.brake));
+  const drift = play.mode === 'fly' && !sim.ground && !sim.auto && play.idle > 5;
+  if (drift !== adrift) document.body.classList.toggle('adrift', (adrift = drift));
   pose(dt, c);
   {
     const hit = guide.update(play.time, dt, play.mode === 'fly' && !rig.shot ? sim.approach() : null);
@@ -205,7 +208,7 @@ export const step = (dt: number) => {
 
 export const draw = () => {
   const u = post.mat.uniforms;
-  jump.calm = rig.calm;
+  jump.calm = sim.calm = rig.calm;
   u.warp.value = jump.warp;
   u.dim.value = jump.dim;
   post.render(play.space?.on ? play.trip!.scene : w.scene, rig.cam);

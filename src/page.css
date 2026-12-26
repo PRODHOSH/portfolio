@@ -1278,6 +1278,16 @@ a:hover > .pic img {
     padding-bottom: 130px;
   }
 }
+/* laptop heights: a case study is as tall as it needs to be, or the next card would slide over its links */
+@media (max-height: 860px) and (min-aspect-ratio: 4/5) {
+  .told {
+    position: relative;
+    top: 0;
+    height: auto;
+    max-height: none;
+    min-height: calc(100dvh - 72px);
+  }
+}
 /* low windows: nothing sticks, everything is as tall as it needs to be */
 @media (max-height: 560px) {
   #plain h1 {

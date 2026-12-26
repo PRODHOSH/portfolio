@@ -7,6 +7,8 @@ type Mood = {
   mid: string;
   low: string;
   sun: string;
+  /** The disc in the sky itself: a printed red sun by day, the moon at night. */
+  disc: string;
   light: string;
   shadow: string;
   seaDeep: string;
@@ -23,6 +25,7 @@ export const MOODS = {
     mid: '#a9d3d2',
     low: '#f8ecd0',
     sun: '#fff4dc',
+    disc: '#ec5a3c',
     light: '#fff6e2',
     shadow: '#7f86c4',
     seaDeep: '#1c5c8c',
@@ -38,6 +41,7 @@ export const MOODS = {
     mid: '#f3b98c',
     low: '#f7dcae',
     sun: '#e5432a',
+    disc: '#e23a22',
     light: '#ffe3b8',
     shadow: '#8a6fae',
     seaDeep: '#1f4a7d',
@@ -53,6 +57,7 @@ export const MOODS = {
     mid: '#27427a',
     low: '#6d7fae',
     sun: '#fbeecb',
+    disc: '#fdf0cc',
     light: '#a9bdee',
     shadow: '#3f4a8c',
     seaDeep: '#0d2250',
@@ -73,6 +78,9 @@ export const U = {
   uMid: { value: v3(MOODS.sunset.mid) },
   uLow: { value: v3(MOODS.sunset.low) },
   uSunCol: { value: v3(MOODS.sunset.sun) },
+  uDiscCol: { value: v3(MOODS.sunset.disc) },
+  /** Where the disc hangs: low, beside Mount Fuji, so it is in the first picture and never overhead where nobody looks. The light keeps its own direction. */
+  uDisc: { value: new Vector3(-0.283, 0.18, -0.942).normalize() },
   uLight: { value: v3(MOODS.sunset.light) },
   uShade: { value: v3(MOODS.sunset.shadow) },
   uSeaDeep: { value: v3(MOODS.sunset.seaDeep) },
@@ -93,12 +101,13 @@ export const U = {
   /** x, z, radius, strength: things standing in the sea that need foam around them. */
   uFoams: { value: Array.from({ length: 6 }, () => new Vector4(0, 0, 1, 0)) },
 };
-type Key = 'top' | 'mid' | 'low' | 'sun' | 'light' | 'shadow' | 'seaDeep' | 'seaShallow' | 'foam' | 'band';
+type Key = 'top' | 'mid' | 'low' | 'sun' | 'disc' | 'light' | 'shadow' | 'seaDeep' | 'seaShallow' | 'foam' | 'band';
 const KEYS: [Key, { value: Color }][] = [
   ['top', U.uTop],
   ['mid', U.uMid],
   ['low', U.uLow],
   ['sun', U.uSunCol],
+  ['disc', U.uDiscCol],
   ['light', U.uLight],
   ['shadow', U.uShade],
   ['seaDeep', U.uSeaDeep],
@@ -113,6 +122,7 @@ const STORM = Object.fromEntries(
     mid: '#6b8391',
     low: '#a9b8ba',
     sun: '#a9b8ba',
+    disc: '#c6d0cf',
     light: '#c3d2d8',
     shadow: '#6d7c9e',
     seaDeep: '#1b3d58',
@@ -149,6 +159,7 @@ function snapshot(): Mood {
     mid: h('mid'),
     low: h('low'),
     sun: h('sun'),
+    disc: h('disc'),
     light: h('light'),
     shadow: h('shadow'),
     seaDeep: h('seaDeep'),
@@ -183,7 +194,7 @@ export function tickMood(dt: number) {
 
 export const SKY_GLSL = /* glsl */ `
 uniform float uTime, uNight, uRain, uFog, uSnow, uWet, uBolt, uBoltA;
-uniform vec3 uTop, uMid, uLow, uSunCol, uLight, uShade, uSunDir, uBand;
+uniform vec3 uTop, uMid, uLow, uSunCol, uDiscCol, uDisc, uLight, uShade, uSunDir, uBand;
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15; }
@@ -193,7 +204,7 @@ vec3 bokashi(float y){
   vec3 c=mix(uLow,uMid,smoothstep(.0,.17,y));
   return mix(c,uTop,smoothstep(.12,.62,y));
 }
-vec3 fogCol(vec3 dir){ vec3 c=bokashi(abs(dir.y)*.6+.015); float s=max(0.,dot(normalize(vec3(dir.x,0.,dir.z)),normalize(vec3(uSunDir.x,0.,uSunDir.z)))); return mix(c,mix(c,uSunCol,.35),pow(s,5.)*.6*(1.-uNight)); }
+vec3 fogCol(vec3 dir){ vec3 c=bokashi(abs(dir.y)*.6+.015); float s=max(0.,dot(normalize(vec3(dir.x,0.,dir.z)),normalize(vec3(uDisc.x,0.,uDisc.z)))); return mix(c,mix(c,uSunCol,.35),pow(s,5.)*.6*(1.-uNight)); }
 float fogAmt(float d){ return (1.-exp(-pow(d*(.00088+uRain*.0009),1.7)))*uFog; }
 /* raindrop rings opening on a flat surface */
 float rings(vec2 p,float t){ float k=0.; for(int j=0;j<2;j++){ vec2 g=p*(j==0?.62:.95)+float(j)*17.3; vec2 i=floor(g); float r=h21(i); float T=t*(1.1+r*.7)+r*9.; float ph=fract(T); vec2 c=vec2(h21(i+floor(T)+1.7),h21(i+floor(T)+8.1))*.44+.28; float d=length(fract(g)-c); float w=.02+.016*ph; k=max(k,step(.5,h21(i+floor(T)*1.9+4.))*(1.-smoothstep(w*.5,w,abs(d-ph*.22)))*(1.-ph)); } return k; }

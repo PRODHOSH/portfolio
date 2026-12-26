@@ -219,6 +219,15 @@ function who() {
 /** Each project slides over the one before it, which sinks back a little. */
 function deck() {
   const all = $$('.panel');
+  // tabbing to a link brings its card to the front, instead of leaving the focus behind the next one
+  $('.deck').addEventListener('focusin', (e) => {
+    const to = e.target as HTMLElement,
+      at = all.indexOf(to.closest<HTMLElement>('.panel')!);
+    if (at < 0 || !to.matches(':focus-visible')) return;
+    if (getComputedStyle(all[at]).position !== 'sticky') return to.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const top = all.slice(0, at).reduce((y, p) => y + p.offsetHeight, $('.deck').getBoundingClientRect().top + scrollY);
+    scrollTo({ top: top - $('.bar').offsetHeight, behavior: 'instant' });
+  });
   if (getComputedStyle(all[0]).position !== 'sticky') return;
   all.forEach((p, i) => {
     gsap.from($$(':scope > div > *', p), {

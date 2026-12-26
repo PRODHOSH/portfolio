@@ -230,7 +230,8 @@ export const handle = (e: SimEvent) => {
       );
     w.crowd.cheer(sim.pos);
     snd.cheer();
-    if (!sim.auto) ui.ticket(WORDS.find(([s]) => e.score >= s)![1], e.island.place, e.score);
+    if (sim.auto) play.landed = 0.75;
+    else ui.ticket(WORDS.find(([s]) => e.score >= s)![1], e.island.place, e.score);
   } else if (e.type === 'stopped') {
     if (sim.flown) play.landed = 0.5;
   } else if (e.type === 'arrived') play.landed = 0.35;
@@ -265,5 +266,5 @@ export const handle = (e: SimEvent) => {
     snd.launch();
     jump.start(startSpace, 1.05);
     inp.buzz(500, 0.6);
-  } else if (e.type === 'rolled' && !sim.ground && near.flung < 14) seen('roll');
+  } else if (e.type === 'rolled' && !sim.auto && !sim.ground && near.flung < 14) seen('roll');
 };

@@ -20,7 +20,7 @@ const REST = 0.05;
 export const CRUISE = 0.45;
 export const axisYaw = (i: Island) => Math.atan2(Math.cos(i.rot), -Math.sin(i.rot));
 
-type Auto = { curve: CatmullRomCurve3; len: number; s: number; v: number; island: Island; touched: boolean };
+type Auto = { curve: CatmullRomCurve3; len: number; s: number; v: number; island: Island; touched: boolean; rolled: boolean };
 export class Sim {
   pos = new Vector3();
   yaw = 0;
@@ -43,6 +43,8 @@ export class Sim {
   rollout = false;
   accel = 0;
   loose = false;
+  /** Calm camera: no tricks on the visitor's behalf. */
+  calm = false;
   private turn = 0;
   private pit = 0;
   private stopped = false;
@@ -68,6 +70,13 @@ export class Sim {
     this.boost = 0;
     this.rollout = false;
     this.lever = false;
+  }
+  /** Stop where we are, on the runway. */
+  halt() {
+    this.auto = null;
+    this.speed = this.throttle = this.bank = this.pitch = 0;
+    this.stopped = true;
+    this.ground = true;
   }
   /** Still on the take-off key, and levelled out because of it. */
   get capped() {
@@ -114,7 +123,8 @@ export class Sim {
   }
 
   step(dt: number, c: Controls) {
-    if (this.frozen) {
+    // a landed autopilot rolls to a stop by itself while you already look around
+    if (this.frozen && !this.auto?.touched) {
       this.speed = lerp(this.speed, 0, damp(3, dt));
       this.throttle = lerp(this.throttle, 0, damp(3, dt));
       return;
@@ -147,16 +157,16 @@ export class Sim {
       this.rollT = 1e-4;
       this.rollDir = c.roll;
     }
-    if (this.rollT) {
-      this.rollT += dt / 0.85;
-      if (this.rollT >= 1) {
-        this.rollT = 0;
-        this.ev.push({ type: 'rolled' });
-      }
-    }
+    if (this.rollT) this.tumble(dt);
     if (this.ground) this.taxi(dt, c);
     else this.airborne(dt, c);
     this.accel = lerp(this.accel, (this.speed - v0) / Math.max(dt, 1e-3), damp(6, dt));
+  }
+  private tumble(dt: number) {
+    this.rollT += dt / 0.85;
+    if (this.rollT < 1) return;
+    this.rollT = 0;
+    this.ev.push({ type: 'rolled' });
   }
   private taxi(dt: number, c: Controls) {
     if (c.pitch > 0.2) c = { ...c, power: 1 };
@@ -500,7 +510,7 @@ export class Sim {
     }
     const curve = new CatmullRomCurve3(pts, false, 'centripetal');
     curve.arcLengthDivisions = 600;
-    this.auto = { curve, len: curve.getLength(), s: 0, v: Math.max(this.speed, 2), island: i, touched: false };
+    this.auto = { curve, len: curve.getLength(), s: 0, v: Math.max(this.speed, 2), island: i, touched: false, rolled: false };
     this.stopped = false;
     this.assist = 0;
     this.assistIsland = null;
@@ -509,9 +519,9 @@ export class Sim {
     const a = this.auto!,
       left = a.len - a.s,
       roll = 92;
-    const top = a.len > 900 ? 80 : 66,
-      want = left > 360 ? top : left > roll ? lerp(27, top, smooth(roll, 360, left)) : Math.max(1.2, 27 * Math.sqrt(left / roll));
-    a.v = want > a.v ? Math.min(want, a.v + 21 * dt) : lerp(a.v, want, damp(3.5, dt));
+    const top = a.len > 900 ? 112 : 88,
+      want = left > 390 ? top : left > roll ? lerp(30, top, smooth(roll, 390, left)) : Math.max(1.2, 30 * Math.sqrt(left / roll));
+    a.v = want > a.v ? Math.min(want, a.v + 32 * dt) : lerp(a.v, want, damp(3.5, dt));
     a.s = Math.min(a.len, a.s + a.v * dt);
     const u = a.s / a.len,
       P = a.curve.getPointAt(u),
@@ -528,6 +538,15 @@ export class Sim {
     this.bank = lerp(this.bank, onG ? 0 : clamp(curveRate * 3.6, -0.95, 0.95), damp(3, dt));
     this.pitch = lerp(this.pitch, onG ? 0 : Math.asin(clamp(T.y, -1, 1)) + (left < 170 ? 0.09 : 0), damp(6, dt));
     this.speed = a.v;
+    // showing off, once, halfway there
+    if (!a.rolled && a.len > 620 && a.s > a.len * 0.4) {
+      a.rolled = true;
+      if (!this.calm) {
+        this.rollT = 1e-4;
+        this.rollDir = this.bank > 0 ? -1 : 1;
+      }
+    }
+    if (this.rollT) this.tumble(dt);
     this.throttle = lerp(this.throttle, left < 200 ? 0.12 : 0.8, damp(2, dt));
     if (!onG && this.ground) this.ev.push({ type: 'takeoff' });
     this.ground = onG;

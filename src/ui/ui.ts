@@ -67,7 +67,7 @@ export class UI {
   /** The painted map, small, for the round radar. Loaded once the game is up. */
   private chart: ImageBitmap | null = null;
   private dialogs = $$<HTMLDialogElement>('dialog');
-  private order = ISLANDS.map((i) => ({ i, d: 0 }));
+  private order = ISLANDS.map((i) => ({ i, d: 0, on: false }));
   private far: { s: Spot; d: number }[] = [];
   private shown: number[] = [];
   private rc = $<HTMLCanvasElement>('#radar canvas').getContext('2d')!;
@@ -452,7 +452,7 @@ export class UI {
       n = Object.keys(save.stamps).length,
       P = this.plane,
       chart = $('.m-chart'),
-      secs = (i: Island) => Math.round(6 + Math.hypot(i.x - P.x, i.z - P.z) / 48);
+      secs = (i: Island) => Math.round(7 + Math.hypot(i.x - P.x, i.z - P.z) / 95);
     chart.innerHTML = `<img src="${MAP}" alt="Map of the ten islands from above" width="1800" height="1500"><svg viewBox="${X0} ${Y0} ${W} ${H}" aria-hidden="true"><path class="route"/><g transform="translate(${P.x} ${P.z}) rotate(${(180 - (P.yaw * 180) / Math.PI).toFixed(0)})"><path class="me" d="M0-46C9-35 9-16 9-11L49 8v13L9 13 7 32l13 11v8L0 46-20 51v-8L-7 32-9 13-49 21V8L-9-11c0-5 0-24 9-35Z"/></g></svg>${ISLANDS.map((i) => `<button type="button" class="pin${save.stamps[i.id] ? ' got' : ''}" data-id="${i.id}" data-f="${i.id}" tabindex="-1" style="${pc(i.x + (i.id === 'awards' ? 22 : 0), i.z + (i.snow ? 224 : i.r * 0.98))}"><i>${i.n}</i><span>${i.title}</span></button>`).join('')}`;
     $('.m-note').textContent =
       n === ISLANDS.length
@@ -587,8 +587,11 @@ export class UI {
       h.append(b);
     }
   }
+  /** Until when a big title has the screen to itself. */
+  private quiet = 0;
   banner(i: { title: string; place: string }) {
     const b = $('#banner');
+    this.quiet = performance.now() + 2500;
     b.innerHTML = `<b>${i.title}</b><i>${i.place}</i>`;
     gsap.killTweensOf([b, ...b.children]);
     gsap.set(b, { opacity: 1 });
@@ -824,17 +827,20 @@ export class UI {
       H = innerHeight,
       { shown, order } = this;
     shown.length = 0;
+    const names = o.labels && performance.now() > this.quiet,
+      roof = W < 760 ? 250 : 150; // the bottom edge of a name that would reach up into the buttons
     for (const e of order) e.d = Math.hypot(e.i.x - o.cam.position.x, e.i.z - o.cam.position.z);
     order.sort((a, b) => a.d - b.d); // nearest first, so its name wins the space
-    for (const { i, d } of order) {
-      const l = this.labels.get(i.id)!;
-      let ok = o.labels && d > i.r + 60 && d < 1050 && Math.hypot(i.x - o.x, i.z - o.z) > i.r + 30;
+    for (const e of order) {
+      const { i, d } = e,
+        l = this.labels.get(i.id)!;
+      let ok = names && d > i.r + 60 && d < 1050 && Math.hypot(i.x - o.x, i.z - o.z) > i.r + 30;
       if (ok) {
         this.v.set(i.x, i.snow ? 176 : i.id === 'work' ? 78 : i.id === 'contact' ? 58 : 44, i.z).project(o.cam);
         const x = (this.v.x * 0.5 + 0.5) * W,
           y = (-this.v.y * 0.5 + 0.5) * H,
           s = clamp(340 / d, W < 760 ? 0.62 : 0.74, 1);
-        ok = this.v.z < 1 && x > 40 && x < W - 40 && y > 90 && y < H - 60;
+        ok = this.v.z < 1 && x > 40 && x < W - 40 && y > roof && y < H - 60;
         for (let k = 0; ok && k < shown.length; k += 3) {
           const c = s + shown[k + 2];
           ok = Math.abs(shown[k] - x) >= 100 * c || Math.abs(shown[k + 1] - y) >= 40 * c;
@@ -844,8 +850,7 @@ export class UI {
           l.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${s.toFixed(3)})`;
         }
       }
-      const vis = ok ? 'visible' : 'hidden';
-      if (l.style.visibility !== vis) l.style.visibility = vis;
+      if (e.on !== ok) l.classList.toggle('on', (e.on = ok));
     }
   }
   private radar(o: { x: number; z: number; yaw: number; target: Island }) {

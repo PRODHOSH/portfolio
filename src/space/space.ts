@@ -932,6 +932,13 @@ export class Space {
     (C.dust.material as ShaderMaterial).uniforms.c.value.set('#d9c39a').multiplyScalar(act * 0.8);
   }
   private prev = new Map<string, Vector3>();
+  /** What the parked ship is looking at. */
+  private face: Spot | null = null;
+  private hush = 0;
+  /** 1 when you see the full day side of something from here, -1 when you see only its night. */
+  private lit(at: Vector3, from: Vector3) {
+    return -(at.x * (from.x - at.x) + at.y * (from.y - at.y) + at.z * (from.z - at.z)) / (at.length() * at.distanceTo(from) || 1);
+  }
 
   get(id: string) {
     return this.spots.find((s) => s.id === id)!;
@@ -946,6 +953,7 @@ export class Space {
     this.goal = null;
     this.near = null;
     this.rest = false;
+    this.hush = 4;
     this.v = 90;
     this.turn = this.pit = 0;
     s.pos.copy(E.pos).addScaledVector(out, -30).addScaledVector(along, -104).addScaledVector(Y, 62);
@@ -975,27 +983,39 @@ export class Space {
     }
     const gap = near.pos.distanceTo(P) - near.r;
     const tiny = this.spots.find((o) => !o.planet && o.r < 40 && !('b' in o) && o.pos.distanceTo(P) < 60 + o.r * 3.2);
-    this.near = tiny ?? (gap < near.r * 2.4 + 110 ? near : null);
+    this.near = this.face ?? tiny ?? (gap < near.r * 2.4 + 110 ? near : null);
     let turn = c.turn,
       pit = c.pitch;
     if (this.goal || Math.abs(turn) > 0.2 || Math.abs(pit) > 0.2 || c.power) this.rest = false;
+    // still holding the climb from the way up: let go first, so nobody shoots off past everything on arrival
+    if (this.hush > 0) {
+      this.hush = Math.abs(turn) > 0.2 || Math.abs(pit) > 0.2 || c.power ? this.hush - dt : 0;
+      turn = pit = 0;
+    }
     const G = this.goal;
     if (G && (Math.abs(turn) > 0.35 || Math.abs(pit) > 0.35 || c.brake)) this.goal = null;
     else if (G) {
+      // come round to the side the sun is on, so there is something to look at when you get there
+      const reach = G.r * (G.id === 'saturn' ? 4 : 2.9) + 36,
+        dark = 'b' in G && G.id !== 'sun' && G.id !== 'earth' && this.lit(G.pos, P) < 0.5;
       t1.copy(G.pos).sub(P);
+      if (dark) {
+        t2.copy(G.pos).normalize().negate();
+        t3.copy(t1).negate().normalize().addScaledVector(t2, 1.6);
+        if (t3.lengthSq() < 0.6) t3.crossVectors(t2, Y).addScaledVector(t2, 0.8);
+        t1.addScaledVector(t3.normalize(), reach * 1.1);
+      }
       const d = t1.length();
       t1.y -= G.r < 45 ? G.r * 0.75 + 7 : G.r * 0.28;
-      /* fly in a little low, so the plane never covers the view */ if (
-        G.id !== 'earth' &&
-        d < G.r * (G.id === 'saturn' ? 4 : 2.9) + 36
-      ) {
+      /* fly in a little low, so the plane never covers the view */ if (G.id !== 'earth' && !dark && d < reach) {
         this.goal = null;
         this.rest = true;
+        this.face = G;
       } else {
         // steer round anything big on the way
         t2.copy(t1).divideScalar(d);
         for (const o of this.spots) {
-          if (o === G || o.r < 12) continue;
+          if ((o === G && !dark) || o.r < 12) continue;
           t3.copy(o.pos).sub(P);
           const f = t3.dot(t2);
           if (f < 0 || f > d || f > 2600) continue;
@@ -1012,6 +1032,14 @@ export class Space {
         turn = clamp(-wrap(ya - s.yaw) * 2.4, -1, 1);
         pit = clamp((pa - s.pitch) * 2.6, -1, 1);
       }
+    }
+    // parked: keep the planet in the middle of the picture until somebody steers
+    if (!this.rest || this.goal) this.face = null;
+    else if (this.face) {
+      t1.copy(this.face.pos).sub(P);
+      t1.y -= this.face.r < 45 ? this.face.r * 0.4 + 4 : this.face.r * 0.2;
+      turn = clamp(-wrap(Math.atan2(t1.x, t1.z) - s.yaw) * 2, -1, 1);
+      pit = clamp((Math.atan2(t1.y, Math.hypot(t1.x, t1.z)) - s.pitch) * 2, -1, 1);
     }
     if (c.roll && !s.rollT) {
       s.rollT = 1e-4;

@@ -57,7 +57,7 @@ export function makeSea(depth: Texture) {
         for(int i=0;i<6;i++){ vec4 f=uFoams[i]; if(f.w<.01) continue; vec2 e=p-f.xy; float a=atan(e.x,e.y); float r=length(e)/f.z+(vn(vec2(a*3.+float(i),t*.6))-.5)*.28+(vn(p*.45+t)-.5)*.1; float k=1.-smoothstep(1.,1.04,r); for(int j=0;j<2;j++){ float ph=fract(t*.22+float(j)*.5); k=max(k,(1.-smoothstep(.05*(1.-ph),.05*(1.-ph)+.02,abs(r-1.1-ph*.9)))*step(.3+ph*.4,vn(vec2(a*5.,float(j)*7.)))); } c=mix(c,uFoam,k*f.w); }
         { vec2 e=p-uWave.xy; float z=clamp(e.y/uWave.z,-1.,1.); float hw=mix(20.,50.,smoothstep(-1.,.2,z)); float r=length(vec2(e.x/hw,max(0.,abs(e.y)-uWave.z*.93)/16.))+(vn(p*.12+t*.4)-.5)*.34+(vn(p*.5-t*.5)-.5)*.14; float k=1.-smoothstep(1.,1.03,r); k=max(k,(1.-smoothstep(.025,.04,abs(r-1.22-fract(t*.12)*.3)))*step(.45,vn(p*.09))); c=mix(c,uFoam,k); }
         /* sun path: horizontal dashes, not a blurry reflection */
-        vec3 r=reflect(dir,vec3(0.,1.,0.)); float g=pow(max(0.,dot(normalize(vec3(r.x,r.y*.55,r.z)),normalize(vec3(uSunDir.x,uSunDir.y*.4,uSunDir.z)))),70.);
+        vec3 r=reflect(dir,vec3(0.,1.,0.)); float g=pow(max(0.,dot(normalize(vec3(r.x,r.y*.55,r.z)),normalize(vec3(uDisc.x,uDisc.y*.55,uDisc.z)))),70.);
         float dash=step(1.-g*.75,vn(vec2(p.x*.05+t*.2,p.y*.05)*vec2(1.,1.)+vn(p*.35+t*.4)*1.4));
         c=mix(c,mix(uSunCol,uFoam,.45),dash*.85);
         /* the plane's shadow */
@@ -89,9 +89,9 @@ export function makeSky() {
         vec3 f=fogCol(vec3(d.x,0.,d.z)); c=mix(f,c,smoothstep(0.,.13,d.y));
         /* uneven pigment, wiped sideways */
         c*=1.+(fb(vec2(atan(d.x,d.z)*6.,d.y*70.))-.5)*.045;
-        float s=dot(d,uSunDir); float R=mix(.9955,.9972,uNight);
+        float s=dot(d,uDisc); float R=mix(.9955,.9972,uNight);
         c=mix(c,mix(c,uSunCol,.42),smoothstep(.90,1.,s)*.55*(1.-uNight*.6));
-        c=mix(c,uSunCol,smoothstep(R,R+.00025,s)*(1.-smoothstep(.1,.6,uRain)));
+        c=mix(c,uDiscCol,smoothstep(R,R+.00012,s)*(1.-smoothstep(.1,.6,uRain)));
         if(uNight>.3){ vec2 q=vec2(atan(d.x,d.z)*46.,d.y*52.); vec2 i=floor(q); float r=h21(i); vec2 o=fract(q)-vec2(h21(i+3.),h21(i+9.)); c+=step(.86,r)*(1.-smoothstep(.03,.09,length(o)))*smoothstep(.08,.3,d.y)*(uNight-.3)*vec3(.95,.9,.75)*(1.-uRain); }
         float m=max(max(strip(d,.085,.011,1.),strip(d,.15,.014,5.)*.9),max(strip(d,.23,.012,9.)*.8,strip(d,.052,.009,13.)));
         c=mix(c,uBand,m*.72*(1.-uRain));

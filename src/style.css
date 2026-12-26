@@ -502,18 +502,24 @@ body.wiping #labels {
     transform: scale(1.22) rotate(-4deg);
   }
 }
+/* numbers cut straight into the picture, no box: the sea is the thing to look at */
+/* nobody is steering: the numbers step back and leave the view alone */
+body.adrift #gauges {
+  opacity: 0;
+}
 #gauges {
+  transition: opacity 0.6s;
   position: absolute;
   left: 20px;
   bottom: calc(20px + var(--safe-b));
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: flex-end;
 }
 .lever {
-  width: 34px;
-  height: 148px;
-  border-radius: 12px;
+  width: 22px;
+  height: 116px;
+  border-radius: 11px;
   background: var(--paper) var(--grain);
   box-shadow: 0 0 0 2px var(--ink);
   position: relative;
@@ -531,44 +537,46 @@ body.wiping #labels {
   position: absolute;
   left: 3px;
   right: 3px;
-  height: 12px;
-  bottom: calc(3px + var(--t, 0) * 130px);
-  border-radius: 5px;
+  height: 8px;
+  bottom: calc(3px + var(--t, 0) * 102px);
+  border-radius: 4px;
   background: var(--ink);
 }
 #gauges dl {
-  background: var(--paper) var(--grain);
-  box-shadow: 0 0 0 2px var(--ink);
-  border-radius: 12px;
-  padding: 8px 14px;
-  min-width: 104px;
+  color: var(--paper);
+  paint-order: stroke;
+  -webkit-text-stroke: 5px var(--ink);
+}
+#gauges dl div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 #gauges dt {
-  font-size: 12.5px;
-  white-space: nowrap;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--ink2);
-  line-height: 1.2;
+  white-space: nowrap;
 }
 #gauges dd {
-  font: 400 24px/1.15 Bungee;
+  font: 400 27px/1.15 Bungee;
   font-variant-numeric: tabular-nums;
-}
-#gauges div + div {
-  margin-top: 4px;
 }
 #radar {
   position: absolute;
   right: 20px;
   bottom: calc(20px + var(--safe-b));
-  width: 168px;
-  height: 168px;
+  width: 148px;
+  height: 148px;
   border-radius: 50%;
   overflow: hidden;
   box-shadow:
     0 0 0 2px var(--ink),
-    0 0 0 7px var(--paper),
-    0 0 0 9px var(--ink);
+    0 0 0 6px var(--paper),
+    0 0 0 8px var(--ink);
+  transition: scale 0.25s var(--pop);
+}
+#radar:hover {
+  scale: 1.05;
 }
 #radar canvas {
   width: 100%;
@@ -610,6 +618,15 @@ body.wiping #labels {
   text-align: center;
   color: var(--ink);
   transform-origin: 50% 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.22s,
+    visibility 0.22s;
+}
+.label.on {
+  opacity: 1;
+  visibility: visible;
 }
 .label span {
   display: block;
@@ -2009,6 +2026,40 @@ body.xmas .t-xmas {
 .tool {
   gap: 8px;
 }
+/* with a mouse the pictures say enough: the word comes up when you point at one */
+@media (min-width: 761px) and (hover: hover) {
+  #tools .tool {
+    position: relative;
+    width: 48px;
+    padding: 0;
+  }
+  #tools .tool svg {
+    transition: transform 0.25s var(--pop);
+  }
+  #tools .tool:hover svg {
+    transform: scale(1.14) rotate(-5deg);
+  }
+  #tools .tool span {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    padding: 3px 10px 4px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14px;
+    opacity: 0;
+    translate: 0 -5px;
+    transition: 0.18s var(--e);
+    transition-property: opacity, translate;
+    pointer-events: none;
+  }
+  #tools .tool:hover span,
+  #tools .tool:focus-visible span {
+    opacity: 1;
+    translate: 0;
+  }
+}
 dialog#help {
   width: min(820px, calc(100vw - 32px));
 }
@@ -2214,6 +2265,7 @@ dialog#help {
 
 /* space */
 body.space #gauges,
+body.space #tools [data-open='map'],
 body.space #radar {
   display: none;
 }

@@ -112,7 +112,7 @@ export const explore = (i: Island, n = 0) => {
   rig.zoom = 1;
   play.mode = 'explore';
   sim.frozen = true;
-  sim.auto = null;
+  if (!sim.auto?.touched) sim.auto = null;
   ui.hint('');
   ui.open(i, n);
   seen('open_island', { island: i.id });
@@ -141,6 +141,7 @@ export const leave = () => {
   ui.close();
   play.mode = 'fly';
   sim.frozen = false;
+  if (sim.auto?.touched) sim.halt();
   rig.shot = null;
   rig.shift = rig.lift = 0;
   rig.ly = rig.lp = 0;
